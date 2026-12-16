@@ -1,0 +1,97 @@
+{% extends 'store/main.html' %}
+{% load static %}
+
+{% block content %}
+<main class="about-page">
+    <section class="about-hero" aria-labelledby="about-hero-heading">
+        <div class="about-hero-copy" data-about-reveal>
+            <p class="about-eyebrow">Habib Mall · Kabul, Afghanistan</p>
+            <h1 class="about-hero-title" id="about-hero-heading">Shopping for everyday life, made easier.</h1>
+            <p class="about-hero-description">
+                Find products, place orders online, and manage your shopping in one convenient place.
+            </p>
+            <a class="about-hero-button" href="{% url 'store' %}">
+                Explore the store <i class="bx bx-right-arrow-alt" aria-hidden="true"></i>
+            </a>
+        </div>
+        <div class="about-hero-visual" data-about-reveal>
+            <div class="about-hero-image-frame">
+                <img src="{% static 'images/headphones.jpg' %}" alt="Headphones from the Habib Mall product catalog" loading="lazy">
+            </div>
+            <div class="about-hero-note">
+                <span class="about-hero-note-icon" aria-hidden="true"><i class="bx bx-store"></i></span>
+                <span><strong>Habib Mall</strong><small>Online shopping in Kabul</small></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-section" aria-labelledby="services-heading">
+        <header class="about-section-heading" data-about-reveal>
+            <p class="about-section-kicker">A simple way to shop</p>
+            <h2 id="services-heading">Everything you need to get started</h2>
+            <p>Browse the catalog, choose how to pay, and add delivery details when your order needs shipping.</p>
+        </header>
+        <div class="row about-feature-grid">
+            <div class="col-md-4 mb-4" data-about-reveal>
+                <article class="about-feature-card">
+                    <div class="about-feature-icon" aria-hidden="true"><i class="bx bx-grid-alt"></i></div>
+                    <h3>Browse products</h3>
+                    <p>Explore the product catalog and browse items by category.</p>
+                </article>
+            </div>
+            <div class="col-md-4 mb-4" data-about-reveal>
+                <article class="about-feature-card">
+                    <div class="about-feature-icon" aria-hidden="true"><i class="bx bx-wallet"></i></div>
+                    <h3>Cash payment</h3>
+                    <p>Choose cash on delivery at checkout for your purchase.</p>
+                </article>
+            </div>
+            <div class="col-md-4 mb-4" data-about-reveal>
+                <article class="about-feature-card">
+                    <div class="about-feature-icon" aria-hidden="true"><i class="bx bx-package"></i></div>
+                    <h3>Delivery service</h3>
+                    <p>Provide a delivery address for products that require shipping. Digital orders do not need one.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-section about-team-section" aria-labelledby="team-heading">
+        <header class="about-section-heading" data-about-reveal>
+            <p class="about-section-kicker">The people behind the store</p>
+            <h2 id="team-heading">Meet our team</h2>
+            <p>Get to know the Habib Mall staff.</p>
+        </header>
+        <div class="row justify-content-center about-team-grid">
+            {% for staff_member in staff_members %}
+            <div class="col-sm-6 col-lg-4 col-xl-3 mb-4" data-about-reveal>
+                <article class="about-staff-card">
+                    <div class="about-staff-photo-frame">
+                        {% if staff_member.photo %}
+                        <img class="about-staff-photo" src="{{ staff_member.photo.url }}" alt="{{ staff_member.full_name }}" loading="lazy">
+                        {% else %}
+                        <div class="about-staff-photo-placeholder" role="img" aria-label="No profile photograph for {{ staff_member.full_name }}">
+                            <i class="bx bx-user" aria-hidden="true"></i>
+                            <span>No photo available</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="about-staff-info">
+                        <h3>{{ staff_member.full_name }}</h3>
+                        <p>{{ staff_member.position }}</p>
+                    </div>
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12" data-about-reveal>
+                <p class="about-team-empty">Staff profiles will appear here once they are added.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock content %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/about.js' %}" defer></script>
+{% endblock extra_scripts %}

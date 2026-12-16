@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" role="img" aria-labelledby="title">
+  <title id="title">Illustrative avatar</title>
+  <rect width="400" height="320" fill="#e7f0f0"/>
+  <circle cx="200" cy="134" r="68" fill="#f1c7a5"/>
+  <path d="M132 133c0-54 28-88 70-88 46 0 68 39 68 91-14-14-24-36-27-52-19 20-58 34-111 35z" fill="#344b4b"/>
+  <path d="M77 320c10-77 56-119 123-119s113 42 123 119" fill="#4f868c"/>
+  <path d="M164 167c10 9 21 13 36 13s26-4 36-13" fill="none" stroke="#9c5e50" stroke-linecap="round" stroke-width="5"/>
+  <circle cx="177" cy="137" r="4" fill="#344b4b"/>
+  <circle cx="223" cy="137" r="4" fill="#344b4b"/>
+</svg>

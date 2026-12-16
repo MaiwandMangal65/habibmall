@@ -1,0 +1,12 @@
+{% extends 'store/main.html' %}
+{% block content %}
+<section class="box-element my-5 text-center" aria-labelledby="payment-result-heading">
+    <h1 id="payment-result-heading" class="h3">Payment verification in progress</h1>
+    <p class="text-muted">
+        HesabPay's secure payment notification will update your order. This page redirect alone does not confirm payment.
+    </p>
+    <p class="mb-4">Your order will remain pending until the payment is verified.</p>
+    <a class="btn btn-primary" href="{% url 'profile' %}">Check order history</a>
+    <a class="btn btn-outline-secondary" href="{% url 'store' %}">Continue shopping</a>
+</section>
+{% endblock content %}

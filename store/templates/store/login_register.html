@@ -1,0 +1,26 @@
+{% extends 'store/main.html' %}
+{% block content %}
+
+    <div class="container-fluid d-flex justify-content-center ">
+        
+            
+                <form action="" method="post" class="card shadow-lg" style="width: 400px; height: 150px;">
+       
+                    {% csrf_token %}
+                    <div class="card-body">
+                        <label for="">username</label>
+                        <input type="text" name="username" placeholder="enter username"> <br>
+                        <label for="">password</label>
+                        <input type="password" name="password" placeholder="enter password"><br>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <input type="submit"  value="login" class="btn btn-primary btn-block rounded ">
+                    </div>
+                    
+                
+                </form>
+            
+        
+    </div>
+{% endblock content %}

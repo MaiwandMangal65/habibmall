@@ -1,0 +1,60 @@
+{% extends 'store/main.html' %}
+
+{% block content %}
+<main class="product-detail-page">
+	<nav class="product-detail-breadcrumb" aria-label="Breadcrumb">
+		<a href="{% url 'store' %}">Shop</a>
+		<span aria-hidden="true">/</span>
+		{% if product.category %}
+		<a href="{% url 'store' %}?q={{ product.category.name|urlencode }}">{{ product.category.name }}</a>
+		<span aria-hidden="true">/</span>
+		{% endif %}
+		<span aria-current="page">{{ product.name }}</span>
+	</nav>
+
+	<article class="product-detail-card">
+		<div class="product-detail-gallery">
+			{% if product.imageURL %}
+			<img class="product-detail-image" src="{{ product.imageURL }}" alt="{{ product.name }}">
+			{% else %}
+			<div class="product-detail-placeholder" role="img" aria-label="No image available for {{ product.name }}">
+				<svg viewBox="0 0 64 64" aria-hidden="true">
+					<rect x="10" y="13" width="44" height="38" rx="5" />
+					<circle cx="23" cy="26" r="4" />
+					<path d="m13 45 13-12 8 7 7-6 10 11" />
+				</svg>
+				<span>Product image coming soon</span>
+			</div>
+			{% endif %}
+		</div>
+
+		<div class="product-detail-info">
+			{% if product.category %}
+			<p class="product-detail-category">{{ product.category.name }}</p>
+			{% endif %}
+			<h1>{{ product.name }}</h1>
+			<p class="product-detail-price"><span>AFN</span> {{ product.price|floatformat:2 }}</p>
+
+			<div class="product-detail-description">
+				<h2>Product details</h2>
+				{% if product.description %}
+				<p>{{ product.description|linebreaksbr }}</p>
+				{% else %}
+				<p>More information about this product will be available soon.</p>
+				{% endif %}
+			</div>
+
+			<div class="product-detail-actions">
+				{% if request.user.is_authenticated %}
+				<button type="button" data-product="{{ product.id }}" data-action="add" class="product-detail-add update-cart">
+					Add to cart
+				</button>
+				{% else %}
+				<a class="product-detail-add" href="{% url 'login' %}">Log in to add to cart</a>
+				{% endif %}
+				<a class="product-detail-back" href="{% url 'store' %}{% if product.category %}?q={{ product.category.name|urlencode }}{% endif %}">Continue shopping</a>
+			</div>
+		</div>
+	</article>
+</main>
+{% endblock content %}

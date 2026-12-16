@@ -1,0 +1,123 @@
+{% extends 'store/main.html' %}
+
+{% block content %}
+<main class="order-tracking-page">
+    <a class="tracking-back-link" href="{% url 'profile' %}">&larr; Back to profile and orders</a>
+
+    <header class="tracking-page-header">
+        <div>
+            <p class="tracking-kicker">Habib Mall order updates</p>
+            <h1>Order #{{ order.id }}</h1>
+            <p>Placed <time datetime="{{ order.date_ordered|date:'c' }}">{{ order.date_ordered|date:"M j, Y · g:i A" }}</time></p>
+        </div>
+        <span class="tracking-status-pill tracking-status-pill--{{ order.status }}">{{ order.get_status_display }}</span>
+    </header>
+
+    {% if order.status == 'cancelled' %}
+    <div class="tracking-cancelled-message" role="status">
+        <strong>This order was cancelled.</strong>
+        {% if cancellation_date %}
+        <span>Recorded {{ cancellation_date|date:"M j, Y · g:i A" }}</span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <section class="tracking-panel tracking-progress-panel" aria-labelledby="tracking-progress-heading">
+        <div class="tracking-panel-heading">
+            <div>
+                <p class="tracking-kicker">Order progress</p>
+                <h2 id="tracking-progress-heading">Your delivery journey</h2>
+            </div>
+            {% if order.status != 'cancelled' and order.status != 'unknown' %}
+            <p class="tracking-current-copy">Current step: <strong>{{ order.get_status_display }}</strong></p>
+            {% endif %}
+        </div>
+
+        <ol class="tracking-timeline{% if order.status == 'cancelled' %} tracking-timeline--cancelled{% endif %}" aria-label="Order status timeline">
+            {% for step in timeline %}
+            <li class="tracking-step{% if step.done %} is-done{% endif %}{% if step.current %} is-current{% endif %}{% if step.status == 'cancelled' %} is-cancelled{% endif %}">
+                <span class="tracking-step-marker" aria-hidden="true">{% if step.status == 'cancelled' %}&#10005;{% elif step.done %}&#10003;{% else %}{{ forloop.counter }}{% endif %}</span>
+                <div class="tracking-step-content">
+                    <h3>{{ step.label }}</h3>
+                    {% if step.changed_at %}
+                    <time datetime="{{ step.changed_at|date:'c' }}">{{ step.changed_at|date:"M j, Y · g:i A" }}</time>
+                    {% elif step.status == 'cancelled' %}
+                    <span class="tracking-step-pending">Recorded time unavailable</span>
+                    {% elif step.current %}
+                    <span class="tracking-step-pending">In progress</span>
+                    {% else %}
+                    <span class="tracking-step-pending">Not yet reached</span>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+
+        {% if order.status == 'unknown' %}
+        <p class="tracking-unknown-note">Status updates have not been recorded for this order yet.</p>
+        {% endif %}
+        <p class="tracking-estimate-note">Delivery estimates are not available for this order.</p>
+    </section>
+
+    <div class="tracking-details-grid">
+        <section class="tracking-panel" aria-labelledby="tracking-items-heading">
+            <div class="tracking-panel-heading">
+                <div>
+                    <p class="tracking-kicker">Purchase summary</p>
+                    <h2 id="tracking-items-heading">Items in this order</h2>
+                </div>
+            </div>
+            <div class="tracking-items-list">
+                {% for item in items %}
+                <div class="tracking-item-row">
+                    <div>
+                        <h3>{% if item.product_name %}{{ item.product_name }}{% elif item.product %}{{ item.product.name }}{% else %}Product details unavailable{% endif %}</h3>
+                        <p>Quantity: {{ item.quantity|default:0 }}</p>
+                    </div>
+                    {% if item.has_price %}
+                    <strong>AFN {{ item.get_total|floatformat:2 }}</strong>
+                    {% else %}
+                    <span class="tracking-muted">Price not recorded</span>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="tracking-muted">No items were recorded for this order.</p>
+                {% endfor %}
+            </div>
+            <div class="tracking-total-row">
+                <strong>Order total</strong>
+                {% if order.has_complete_price_history %}
+                <strong>AFN {{ order.get_cart_total|floatformat:2 }}</strong>
+                {% else %}
+                <span class="tracking-muted">Historical total unavailable</span>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="tracking-panel tracking-info-panel" aria-labelledby="tracking-payment-heading">
+            <div>
+                <p class="tracking-kicker">Payment</p>
+                <h2 id="tracking-payment-heading">Payment details</h2>
+            </div>
+            <dl class="tracking-info-list">
+                <div><dt>Method</dt><dd>{{ order.get_payment_method_display }}</dd></div>
+                <div><dt>Payment status</dt><dd>{{ order.get_payment_status_display }}</dd></div>
+                {% if order.transaction_id %}<div><dt>Transaction</dt><dd>{{ order.transaction_id }}</dd></div>{% endif %}
+            </dl>
+        </section>
+
+        {% if shipping_address %}
+        <section class="tracking-panel tracking-info-panel" aria-labelledby="tracking-address-heading">
+            <div>
+                <p class="tracking-kicker">Delivery</p>
+                <h2 id="tracking-address-heading">Shipping address</h2>
+            </div>
+            <address class="tracking-address">
+                {{ shipping_address.address }}<br>
+                {{ shipping_address.city }}, {{ shipping_address.state }} {{ shipping_address.zipcode }}
+            </address>
+        </section>
+        {% endif %}
+    </div>
+</main>
+{% endblock content %}

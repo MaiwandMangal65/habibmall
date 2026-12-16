@@ -1,0 +1,191 @@
+{% extends 'store/main.html' %}
+{% load static %}
+
+{% block content %}
+<main class="profile-page">
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-success profile-message" role="status">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <header class="profile-page-header">
+        <p class="profile-page-kicker">Your account</p>
+        <h1 class="profile-page-title">Profile and orders</h1>
+        <p class="profile-page-subtitle">Manage your personal details, password, and recent purchases.</p>
+    </header>
+
+    <div class="row profile-layout">
+        <div class="col-lg-4 mb-4 profile-column">
+            <section class="card profile-card" aria-labelledby="profile-details-heading">
+                <div class="card-header profile-card-header">
+                    <h2 class="profile-section-title" id="profile-details-heading">Profile details</h2>
+                    <p class="profile-section-description">Keep your contact information up to date.</p>
+                </div>
+                <div class="card-body profile-card-body">
+                    <form method="POST" class="profile-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="profile">
+                        {% if form.non_field_errors %}
+                        <div class="profile-form-errors" role="alert">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                        {% for field in form %}
+                        <div class="profile-form-group">
+                            <label class="profile-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                            <div class="profile-field-errors" role="alert">
+                                {% for error in field.errors %}<span>{{ error }}</span>{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary profile-submit">Save changes</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="card profile-card profile-password-card mt-4" aria-labelledby="profile-password-heading">
+                <div class="card-header profile-card-header">
+                    <h2 class="profile-section-title" id="profile-password-heading">Change password</h2>
+                    <p class="profile-section-description">Choose a strong password you have not used before.</p>
+                </div>
+                <div class="card-body profile-card-body">
+                    <form method="POST" class="profile-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="password">
+                        {% if password_form.non_field_errors %}
+                        <div class="profile-form-errors" role="alert">{{ password_form.non_field_errors }}</div>
+                        {% endif %}
+                        {% for field in password_form %}
+                        <div class="profile-form-group">
+                            <label class="profile-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% if field.field.widget.input_type == "password" %}
+                            <div class="profile-password-control">
+                                {{ field }}
+                                <button type="button" class="profile-password-toggle" data-password-toggle data-target="{{ field.id_for_label }}" data-label="{{ field.label|lower }}" aria-controls="{{ field.id_for_label }}" aria-label="Show {{ field.label|lower }}" aria-pressed="false">Show</button>
+                            </div>
+                            {% else %}
+                            {{ field }}
+                            {% endif %}
+                            {% if field.help_text %}
+                            <div class="profile-field-help">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% if field.errors %}
+                            <div class="profile-field-errors" role="alert">
+                                {% for error in field.errors %}<span>{{ error }}</span>{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary profile-submit">Update password</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-8 mb-4 profile-column">
+            <section class="card profile-card profile-orders-card" aria-labelledby="profile-orders-heading">
+                <div class="card-header profile-card-header">
+                    <h2 class="profile-section-title" id="profile-orders-heading">Order history</h2>
+                    <p class="profile-section-description">Review the items and payment details for your completed orders.</p>
+                </div>
+                <div class="card-body profile-card-body">
+                    {% for order in order_user %}
+                    <article class="profile-order-card" aria-labelledby="profile-order-{{ order.pk }}">
+                        <header class="profile-order-header">
+                            <div>
+                                <p class="profile-order-label">Order number</p>
+                                <h3 class="profile-order-number" id="profile-order-{{ order.pk }}">Order #{{ order.id }}</h3>
+                            </div>
+                            <div class="profile-order-date">
+                                <span class="profile-order-label">Placed on</span>
+                                <time datetime="{{ order.date_ordered|date:'c' }}">{{ order.date_ordered|date:"M j, Y" }}</time>
+                            </div>
+                        </header>
+
+                        <div class="profile-order-meta">
+                            <div class="profile-order-meta-item">
+                                <span class="profile-order-label">Order status:</span>
+                                <span class="profile-status
+                                    {% if order.status == 'delivered' %}profile-status--success
+                                    {% elif order.status == 'cancelled' %}profile-status--danger
+                                    {% elif order.status == 'pending' %}profile-status--warning
+                                    {% elif order.status == 'processing' or order.status == 'confirmed' or order.status == 'shipped' or order.status == 'out_for_delivery' %}profile-status--info
+                                    {% else %}profile-status--neutral{% endif %}">{{ order.get_status_display }}</span>
+                            </div>
+                            <div class="profile-order-meta-item">
+                                <span class="profile-order-label">Payment method</span>
+                                <strong>{{ order.get_payment_method_display }}</strong>
+                            </div>
+                            <div class="profile-order-meta-item">
+                                <span class="profile-order-label">Payment status:</span>
+                                <span class="profile-status
+                                    {% if order.payment_status == 'paid' %}profile-status--success
+                                    {% elif order.payment_status == 'failed' %}profile-status--danger
+                                    {% elif order.payment_status == 'pending' %}profile-status--warning
+                                    {% else %}profile-status--neutral{% endif %}">{{ order.get_payment_status_display }}</span>
+                            </div>
+                        </div>
+
+                        <div class="profile-order-track-link">
+                            <a href="{% url 'track_order' order.id %}">Track this order <span aria-hidden="true">&rarr;</span></a>
+                        </div>
+
+                        <div class="profile-order-items">
+                            {% for item in order.orderitem_set.all %}
+                            <div class="profile-order-item">
+                                <div class="profile-order-item-name">
+                                    <span>
+                                        {% if item.product_name %}
+                                            {{ item.product_name }}
+                                        {% elif item.product %}
+                                            {{ item.product.name }}
+                                        {% else %}
+                                            Product details unavailable
+                                        {% endif %}
+                                    </span>
+                                    <span class="profile-item-quantity">&times; {{ item.quantity }}</span>
+                                </div>
+                                {% if item.has_price %}
+                                <span class="currency-price">
+                                    <span class="currency-code">AFN</span>
+                                    <span>{{ item.get_total|floatformat:2 }}</span>
+                                </span>
+                                {% else %}
+                                <span class="profile-unavailable">Price not recorded</span>
+                                {% endif %}
+                            </div>
+                            {% empty %}
+                            <p class="profile-unavailable profile-order-empty">This order has no items.</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="profile-order-total">
+                            <span>Order total</span>
+                            {% if order.has_complete_price_history %}
+                            <span class="currency-price">
+                                <span class="currency-code">AFN</span>
+                                <span>{{ order.get_cart_total|floatformat:2 }}</span>
+                            </span>
+                            {% else %}
+                            <span class="profile-unavailable">Historical total unavailable</span>
+                            {% endif %}
+                        </div>
+                    </article>
+                    {% empty %}
+                    <div class="profile-empty-state">
+                        <h3>No completed orders yet</h3>
+                        <p>Your completed purchases will appear here.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+{% endblock content %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/profile.js' %}" defer></script>
+{% endblock extra_scripts %}
