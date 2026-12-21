@@ -1,0 +1,6 @@
+{% extends 'store/admin/base.html' %}
+{% block title %}Stock History{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Stock Adjustment History</h1><p>Quantity changes recorded by administrators.</p></div><a class="btn btn-light" href="{% url 'admin_inventory' %}">← Inventory</a></header>
+<section class="panel table-panel"><div class="table-scroll"><table class="admin-table"><thead><tr><th>Date</th><th>Product</th><th>Previous</th><th>New</th><th>Change</th><th>Reason</th><th>Administrator</th></tr></thead><tbody>{% for adjustment in adjustments %}<tr><td>{{ adjustment.created_at|date:'M j, Y H:i' }}</td><td>{{ adjustment.product.name }}</td><td>{{ adjustment.previous_quantity }}</td><td>{{ adjustment.new_quantity }}</td><td>{% if adjustment.change_amount > 0 %}<span class="badge badge-success">+{{ adjustment.change_amount }}</span>{% else %}<span class="badge badge-warning">{{ adjustment.change_amount }}</span>{% endif %}</td><td>{{ adjustment.reason }}</td><td>{{ adjustment.changed_by.get_username|default:'Unknown' }}</td></tr>{% empty %}<tr><td colspan="7" class="empty-state">No manual stock adjustments have been recorded.</td></tr>{% endfor %}</tbody></table></div>{% include 'store/admin/pagination.html' with page_obj=adjustments %}</section>
+{% endblock %}

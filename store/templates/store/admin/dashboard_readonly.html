@@ -1,0 +1,7 @@
+{% extends 'store/admin/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Dashboard</h1><p>Store activity overview.</p></div></header>
+<section class="stats-grid"><div class="stat-card"><span class="stat-icon">AF</span><div><strong>AFN {{ total_revenue|floatformat:2 }}</strong><span>Collected revenue</span></div></div><div class="stat-card"><span class="stat-icon">#</span><div><strong>{{ total_orders }}</strong><span>Total orders</span></div></div><div class="stat-card"><span class="stat-icon">P</span><div><strong>{{ total_products }}</strong><span>Products</span></div></div></section>
+<section class="panel table-panel"><div class="panel-heading"><h2>Recent Orders</h2><a href="{% url 'admin_orders' %}">View Orders</a></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Status</th></tr></thead><tbody>{% for order in recent_orders %}<tr><td>#{{ order.pk }}</td><td>{{ order.customer.name|default:'Guest' }}</td><td>{{ order.get_status_display }}</td></tr>{% empty %}<tr><td colspan="3" class="empty-state">No orders yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

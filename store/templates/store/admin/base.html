@@ -1,0 +1,59 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{% block title %}HabibMall Admin{% endblock %} · HabibMall</title>
+	<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+	<link rel="stylesheet" href="{% static 'css/order-management.css' %}">
+	<link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+	{% block head %}{% endblock %}
+</head>
+<body class="admin-app">
+	<aside class="admin-sidebar" id="admin-sidebar">
+		<a class="admin-brand" href="{% url 'admindash' %}">
+			<img src="{% static 'images/logo.png' %}" alt="">
+			<span><strong>HabibMall</strong><small>Admin Panel</small></span>
+		</a>
+		<nav class="admin-nav" aria-label="Administration">
+			{% if perms.store.view_order or perms.store.view_product %}<a class="{% if active_nav == 'dashboard' %}active{% endif %}" href="{% url 'admindash' %}"><b>▦</b>Dashboard</a>{% endif %}
+			{% if perms.store.view_product %}<a class="{% if active_nav == 'products' %}active{% endif %}" href="{% url 'admin_products' %}"><b>⬡</b>Products</a>{% endif %}
+			{% if perms.store.view_product %}<a class="{% if active_nav == 'inventory' %}active{% endif %}" href="{% url 'admin_inventory' %}"><b>▱</b>Inventory</a>{% endif %}
+			{% if perms.store.view_category %}<a class="{% if active_nav == 'categories' %}active{% endif %}" href="{% url 'admin_categories' %}"><b>◇</b>Categories</a>{% endif %}
+			{% if perms.store.view_order %}<a class="{% if active_nav == 'orders' %}active{% endif %}" href="{% url 'admin_orders' %}"><b>🛒</b>Orders{% if admin_new_order_count %}<span class="nav-count">{{ admin_new_order_count }}</span>{% endif %}</a>{% endif %}
+			{% if perms.store.view_customer %}<a class="{% if active_nav == 'customers' %}active{% endif %}" href="{% url 'admin_customers' %}"><b>♙</b>Customers</a>{% endif %}
+			{% if perms.store.view_product %}<a class="{% if active_nav == 'promotions' %}active{% endif %}" href="{% url 'admin_promotions' %}"><b>⚑</b>Promotions</a>{% endif %}
+			{% if perms.store.change_homepagesection %}<a class="{% if active_nav == 'sections' %}active{% endif %}" href="{% url 'admin_homepage_sections' %}"><b>▣</b>Homepage Sections</a>{% endif %}
+			{% if perms.store.view_promotionslide %}<a class="{% if active_nav == 'banners' %}active{% endif %}" href="{% url 'admin_banners' %}"><b>▧</b>Banners</a>{% endif %}
+			{% if perms.store.view_productreview %}<a class="{% if active_nav == 'reviews' %}active{% endif %}" href="{% url 'admin_reviews' %}"><b>☆</b>Reviews</a>{% endif %}
+			{% if perms.store.view_staffmember %}<a class="{% if active_nav == 'staff' %}active{% endif %}" href="{% url 'admin_staff' %}"><b>☆</b>Staff Management</a>{% endif %}
+			{% if request.user.is_superuser %}<a class="{% if active_nav == 'accounts' %}active{% endif %}" href="{% url 'admin_staff_accounts' %}"><b>♙</b>Administrator Accounts</a>{% endif %}
+			{% if perms.store.view_order %}<a class="{% if active_nav == 'reports' %}active{% endif %}" href="{% url 'admin_reports' %}"><b>▥</b>Reports</a>{% endif %}
+			{% if perms.store.change_storesettings %}<a class="{% if active_nav == 'settings' %}active{% endif %}" href="{% url 'admin_settings' %}"><b>⚙</b>Settings</a>{% endif %}
+			{% if request.user.is_superuser %}<a href="{% url 'admin:index' %}"><b>⚙</b>Django Admin</a>{% endif %}
+		</nav>
+		<a class="storefront-link" href="{% url 'store' %}" target="_blank" rel="noopener">View Storefront <span>↗</span></a>
+	</aside>
+	<div class="admin-main">
+		<header class="admin-topbar">
+			<button class="icon-button sidebar-toggle" type="button" aria-label="Toggle navigation" aria-controls="admin-sidebar" aria-expanded="true" data-sidebar-toggle>☰</button>
+			<form class="global-search" action="{% url 'admin_global_search' %}" method="get">
+				<input name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search products, orders, customers…" aria-label="Search products, orders, and customers">
+				<button type="submit" aria-label="Search">⌕</button>
+			</form>
+			{% if perms.store.view_order or perms.store.view_product %}<a class="notification-link" href="{% if perms.store.view_order %}{% url 'admin_orders' %}?status=pending{% else %}{% url 'admin_inventory' %}?stock=low{% endif %}" aria-label="{{ admin_notification_count }} notifications">♧{% if admin_notification_count %}<span>{{ admin_notification_count }}</span>{% endif %}</a>{% endif %}
+			<details class="profile-menu">
+				<summary><span class="profile-avatar">{{ request.user.get_full_name|default:request.user.username|slice:':1'|upper }}</span><span class="profile-name"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>{% if request.user.is_superuser %}Super Administrator{% else %}Administrator{% endif %}</small></span><span>⌄</span></summary>
+				<div class="profile-dropdown"><a href="{% url 'admin:password_change' %}">Change password</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form></div>
+			</details>
+		</header>
+		<main class="admin-content">
+			{% if messages %}<div class="admin-messages">{% for message in messages %}<div class="message message-{{ message.tags|default:'info' }}" role="status">{{ message }}<button type="button" aria-label="Dismiss" data-dismiss>×</button></div>{% endfor %}</div>{% endif %}
+			{% block content %}{% endblock %}
+		</main>
+	</div>
+	<script src="{% static 'js/admin.js' %}" defer></script>
+	{% block scripts %}{% endblock %}
+</body>
+</html>

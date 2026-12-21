@@ -1,0 +1,11 @@
+{% extends 'store/admin/base.html' %}
+{% block title %}Store Settings{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Store Settings</h1><p>Update details used by your customer-facing storefront and checkout.</p></div></header>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<section class="panel"><div class="panel-heading"><h2>General Settings</h2></div><div class="admin-form"><p>{{ form.store_name.label_tag }}{{ form.store_name }}{{ form.store_name.errors }}</p><p>{{ form.store_description.label_tag }}{{ form.store_description }}{{ form.store_description.errors }}</p><p>{{ form.store_logo.label_tag }}{{ form.store_logo }}{{ form.store_logo.errors }}</p><p>{{ form.favicon.label_tag }}{{ form.favicon }}{{ form.favicon.errors }}</p></div></section>
+<section class="panel"><div class="panel-heading"><h2>Contact Details</h2></div><div class="admin-form"><p>{{ form.contact_email.label_tag }}{{ form.contact_email }}{{ form.contact_email.errors }}</p><p>{{ form.contact_phone.label_tag }}{{ form.contact_phone }}{{ form.contact_phone.errors }}</p><p>{{ form.whatsapp_number.label_tag }}{{ form.whatsapp_number }}{{ form.whatsapp_number.errors }}</p><p>{{ form.store_address.label_tag }}{{ form.store_address }}{{ form.store_address.errors }}</p></div></section>
+<section class="panel"><div class="panel-heading"><h2>Social Media</h2></div><div class="admin-form"><p>{{ form.facebook_url.label_tag }}{{ form.facebook_url }}{{ form.facebook_url.errors }}</p><p>{{ form.instagram_url.label_tag }}{{ form.instagram_url }}{{ form.instagram_url.errors }}</p><p>{{ form.whatsapp_url.label_tag }}{{ form.whatsapp_url }}{{ form.whatsapp_url.errors }}</p></div></section>
+<section class="panel"><div class="panel-heading"><h2>Delivery &amp; Payment</h2></div><div class="admin-form"><p>{{ form.delivery_charge.label_tag }}{{ form.delivery_charge }}{{ form.delivery_charge.errors }}</p><p>{{ form.free_delivery_threshold.label_tag }}{{ form.free_delivery_threshold }}{{ form.free_delivery_threshold.errors }}</p><p>{{ form.cash_on_delivery_enabled }} {{ form.cash_on_delivery_enabled.label_tag }}{{ form.cash_on_delivery_enabled.errors }}</p></div><div class="form-actions"><button class="btn btn-primary">Save Settings</button></div></section>
+</form>
+{% endblock %}

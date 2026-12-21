@@ -1,0 +1,6 @@
+{% extends 'store/admin/base.html' %}
+{% block title %}Add Manual Order{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Add Manual Order</h1><p>Create a pending cash-on-delivery order for a customer. Stock is reserved when the order is confirmed.</p></div><a class="btn btn-light" href="{% url 'admin_orders' %}">Cancel</a></header>
+<form method="post">{% csrf_token %}<section class="panel form-panel"><div class="panel-heading"><h2>Customer</h2></div><div class="admin-form">{{ order_form.as_p }}</div></section><section class="panel"><div class="panel-heading"><h2>Products</h2><span class="control-panel-muted">Choose products and quantities. Leave unused rows blank.</span></div>{{ item_formset.management_form }}{% if item_formset.non_form_errors %}<div class="message message-error">{{ item_formset.non_form_errors }}</div>{% endif %}<div class="table-scroll"><table class="admin-table"><thead><tr><th>Product</th><th>Quantity</th><th>Validation</th></tr></thead><tbody>{% for item_form in item_formset %}<tr><td>{{ item_form.product }}{{ item_form.product.errors }}</td><td>{{ item_form.quantity }}{{ item_form.quantity.errors }}</td><td>{{ item_form.non_field_errors }}</td></tr>{% endfor %}</tbody></table></div><div class="form-actions"><button class="btn btn-primary">Create Manual Order</button></div></section></form>
+{% endblock %}

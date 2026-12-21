@@ -48,6 +48,7 @@
                     {% else %}
                     <span class="tracking-step-pending">Not yet reached</span>
                     {% endif %}
+                    {% if step.customer_message %}<p class="tracking-customer-message">{{ step.customer_message }}</p>{% endif %}
                 </div>
             </li>
             {% endfor %}
@@ -56,7 +57,7 @@
         {% if order.status == 'unknown' %}
         <p class="tracking-unknown-note">Status updates have not been recorded for this order yet.</p>
         {% endif %}
-        <p class="tracking-estimate-note">Delivery estimates are not available for this order.</p>
+        {% if estimated_delivery_at %}<p class="tracking-estimate-note">Estimated delivery: <strong>{{ estimated_delivery_at|date:"M j, Y · g:i A" }}</strong></p>{% else %}<p class="tracking-estimate-note">Delivery estimates are not available for this order.</p>{% endif %}
     </section>
 
     <div class="tracking-details-grid">

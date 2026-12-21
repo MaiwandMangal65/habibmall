@@ -1,6 +1,45 @@
 {% extends 'store/main.html' %}
 {% load static %}
 {% block content %}
+	{% if promotion_slides %}
+	<section class="promotion-carousel" aria-label="Featured promotions" data-promo-carousel>
+		<div class="promotion-carousel-track" data-promo-track aria-live="polite">
+			{% for slide in promotion_slides %}
+			<article class="promotion-slide promotion-slide--{{ forloop.counter }}{% if forloop.first %} is-active{% endif %}" data-promo-slide aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ promotion_slides|length }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+				<div class="promotion-slide-content">
+					<p class="promotion-slide-eyebrow">{{ slide.eyebrow }}</p>
+					<h1>{{ slide.heading_before }}{% if slide.heading_highlight %}<span class="promotion-heading-highlight">{{ slide.heading_highlight }}</span>{{ slide.heading_after }}{% endif %}</h1>
+					{% if slide.description %}<p class="promotion-slide-description">{{ slide.description }}</p>{% endif %}
+					<a class="promotion-slide-cta" href="{{ slide.button_url|default:'/' }}">{{ slide.button_label }}<span aria-hidden="true">&rarr;</span></a>
+				</div>
+				<div class="promotion-slide-visual" aria-hidden="true">
+					{% if slide.image %}
+					<img class="promotion-slide-image" src="{{ slide.image.url }}" alt="">
+					{% else %}
+					<span class="promotion-slide-placeholder"></span>
+					{% endif %}
+				</div>
+			</article>
+			{% endfor %}
+		</div>
+		{% if promotion_slides|length > 1 %}
+		<div class="promotion-carousel-controls">
+			<button class="promotion-carousel-arrow promotion-carousel-arrow--previous" type="button" aria-label="Previous promotion" data-promo-previous>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+			</button>
+			<div class="promotion-carousel-dots" role="group" aria-label="Choose a promotion">
+				{% for slide in promotion_slides %}
+				<button class="promotion-carousel-dot{% if forloop.first %} is-active{% endif %}" type="button" aria-label="Show promotion {{ forloop.counter }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" data-promo-go="{{ forloop.counter0 }}"></button>
+				{% endfor %}
+			</div>
+			<button class="promotion-carousel-arrow promotion-carousel-arrow--next" type="button" aria-label="Next promotion" data-promo-next>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+			</button>
+		</div>
+		{% endif %}
+	</section>
+	{% endif %}
+
 	<section class="category-carousel-section" aria-label="Browse product categories">
 		<div class="category-carousel" data-category-carousel>
 			<button class="category-carousel-arrow category-carousel-arrow--previous" type="button" aria-label="Scroll to previous categories" aria-controls="home-category-track" data-category-previous hidden>
@@ -21,7 +60,10 @@
 					<span class="category-carousel-name">{{ category.name }}</span>
 				</a>
 				{% empty %}
-				<p class="category-carousel-empty">Categories will appear here when they are added.</p>
+			<div class="category-carousel-empty">
+				<p>No categories are available right now.</p>
+				<a class="product-section-empty-link" href="{% url 'store' %}?view=all">Browse All Products</a>
+			</div>
 				{% endfor %}
 			</div>
 			<button class="category-carousel-arrow category-carousel-arrow--next" type="button" aria-label="Scroll to next categories" aria-controls="home-category-track" data-category-next hidden>
@@ -30,40 +72,17 @@
 		</div>
 	</section>
 
-	<div class="container-fluid">
-	
-	<div class="row">
-		{% if search_query and not products %}
-		<div class="col-12">
-			<p class="product-search-empty" role="status">No products found for &quot;{{ search_query }}&quot;. Try another search.</p>
-		</div>
-		{% endif %}
-		{% for product in products %}
-		
-		<div class="col-lg-4">
-		<img class="thumbnail" src="{{ product.imageURL }}" alt="{{ product.name }}">
-		<div class="box-element product">
-			  <h6><strong>{{ product.name }}</strong></h6>
-			  <hr>
-
-			  <div class="product-actions">
-				  <div class="product-buttons">
-					  <button data-product="{{ product.id }}" data-action="add" class="btn btn-outline-secondary add-btn update-cart">Add to Cart</button>
-				  <a class="btn btn-outline-success" href="{% url 'product_detail' product.id %}">View</a>
-				  </div>
-				  <p class="product-price mb-0">
-					  <span class="product-price-currency">AFN</span>
-					  <span class="product-price-amount">{{ product.price|floatformat:2 }}</span>
-				  </p>
-			  </div>
-		</div>
-		</div>
-	   {% endfor %}
-</div>
-</div>
+	{% if is_collection_view %}
+	{% include 'store/product_section_partial.html' with product_section_id='store-products' product_section_label=collection_label product_section_title=collection_title product_section_subtitle=collection_subtitle view_all_url=collection_view_all_url products=collection_products product_section_key=section_key show_view_all=False page_obj=collection_page page_url_prefix=page_url_prefix %}
+	{% else %}
+	{% for section in homepage_sections %}
+	{% include 'store/product_section_partial.html' with product_section_id=section.id product_section_label=section.label product_section_title=section.title product_section_subtitle=section.subtitle view_all_url=section.view_all_url products=section.products product_section_key=section.key show_view_all=True page_obj=section.page_obj page_url_prefix=section.page_url_prefix %}
+	{% endfor %}
+	{% endif %}
 
 {% endblock content %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/promotion_carousel.js' %}?v=2" defer></script>
 <script src="{% static 'js/category_carousel.js' %}" defer></script>
 {% endblock extra_scripts %}

@@ -1,0 +1,6 @@
+{% extends 'store/admin/base.html' %}
+{% block title %}Staff Management{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Public Staff Profiles</h1><p>Manage the team members shown on the About Us page. Admin accounts remain in Django Admin.</p></div>{% if perms.store.add_staffmember %}<a class="btn btn-primary" href="{% url 'admin_staff_add' %}">＋ Add Staff Member</a>{% endif %}</header>
+<section class="panel table-panel"><div class="table-scroll"><table class="admin-table"><thead><tr><th>Name</th><th>Position</th><th>Display Order</th><th>Status</th><th>Actions</th></tr></thead><tbody>{% for member in staff_members %}<tr><td><div class="product-cell">{% if member.photo %}<img class="product-thumb" src="{{ member.photo.url }}" alt="">{% endif %}<strong>{{ member.full_name }}</strong></div></td><td>{{ member.position }}</td><td>{{ member.display_order }}</td><td>{% if member.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-neutral">Inactive</span>{% endif %}</td><td><a class="btn btn-small btn-light" href="{% url 'admin_staff_edit' member.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5" class="empty-state">No staff profiles found.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

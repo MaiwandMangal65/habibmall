@@ -1,191 +1,53 @@
 {% extends 'store/main.html' %}
 {% load static %}
-
 {% block content %}
-<main class="profile-page">
-    {% if messages %}
-    {% for message in messages %}
-    <div class="alert alert-success profile-message" role="status">{{ message }}</div>
-    {% endfor %}
-    {% endif %}
-
-    <header class="profile-page-header">
-        <p class="profile-page-kicker">Your account</p>
-        <h1 class="profile-page-title">Profile and orders</h1>
-        <p class="profile-page-subtitle">Manage your personal details, password, and recent purchases.</p>
-    </header>
-
-    <div class="row profile-layout">
-        <div class="col-lg-4 mb-4 profile-column">
-            <section class="card profile-card" aria-labelledby="profile-details-heading">
-                <div class="card-header profile-card-header">
-                    <h2 class="profile-section-title" id="profile-details-heading">Profile details</h2>
-                    <p class="profile-section-description">Keep your contact information up to date.</p>
-                </div>
-                <div class="card-body profile-card-body">
-                    <form method="POST" class="profile-form">
-                        {% csrf_token %}
-                        <input type="hidden" name="form_type" value="profile">
-                        {% if form.non_field_errors %}
-                        <div class="profile-form-errors" role="alert">{{ form.non_field_errors }}</div>
-                        {% endif %}
-                        {% for field in form %}
-                        <div class="profile-form-group">
-                            <label class="profile-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.errors %}
-                            <div class="profile-field-errors" role="alert">
-                                {% for error in field.errors %}<span>{{ error }}</span>{% endfor %}
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% endfor %}
-                        <button type="submit" class="btn btn-primary profile-submit">Save changes</button>
-                    </form>
-                </div>
+<main class="account-page">
+    <div class="account-title"><p><a href="{% url 'store' %}">Home</a> / My Account</p><h1>My Account</h1><p>Manage your account and shopping activity.</p></div>
+    {% if messages %}<div class="account-messages">{% for message in messages %}<div class="alert alert-success" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}
+    <div class="account-layout">
+        <aside class="account-sidebar">
+            <div class="account-identity">
+                <div class="account-avatar">{% if form.customer.profile_image %}<img src="{{ form.customer.profile_image.url }}" alt="{{ full_name }}">{% else %}{{ initials }}{% endif %}</div>
+                <strong>{{ full_name }}</strong><span>Customer</span>
+            </div>
+            <nav class="account-nav" aria-label="Account sections">
+                <a class="{% if active_tab == 'overview' %}active{% endif %}" href="{% url 'profile' %}?tab=overview">▦ <span>Overview</span></a>
+                <a class="{% if active_tab == 'orders' %}active{% endif %}" href="{% url 'profile' %}?tab=orders">◇ <span>My Orders</span></a>
+                <a class="{% if active_tab == 'details' %}active{% endif %}" href="{% url 'profile' %}?tab=details">♙ <span>Personal Details</span></a>
+                <a class="{% if active_tab == 'addresses' %}active{% endif %}" href="{% url 'profile' %}?tab=addresses">⌖ <span>Saved Addresses</span></a>
+                <a class="{% if active_tab == 'wishlist' %}active{% endif %}" href="{% url 'profile' %}?tab=wishlist">♡ <span>My Wishlist</span><b>{{ wishlist_count }}</b></a>
+                <a class="{% if active_tab == 'security' %}active{% endif %}" href="{% url 'profile' %}?tab=security">⛨ <span>Security</span></a>
+                <form class="account-logout" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">⇥ <span>Logout</span></button></form>
+            </nav>
+        </aside>
+        <section class="account-content">
+            {% if active_tab == 'overview' %}
+            <div class="account-hero"><div><span>WELCOME BACK</span><h2>Hello, {{ greeting_name }}!</h2><p>Manage your orders and enjoy your shopping experience.</p><a class="account-gold-button" href="{% url 'store' %}">Continue Shopping <span>→</span></a></div><div class="account-hero-art" aria-hidden="true"><span>🛍️</span><span>🎁</span></div></div>
+            <div class="account-stats">
+                <article><span class="account-stat-icon">♧</span><div><strong>{{ total_orders }}</strong><span>Total Orders</span></div></article>
+                <article><span class="account-stat-icon">◷</span><div><strong>{{ pending_orders }}</strong><span>Pending Orders</span></div></article>
+                <article><span class="account-stat-icon">♧</span><div><strong>{{ delivered_orders }}</strong><span>Delivered Orders</span></div></article>
+                <article><span class="account-stat-icon">♡</span><div><strong>{{ wishlist_count }}</strong><span>Wishlist Items</span></div></article>
+            </div>
+            <section class="account-panel"><header><h2>Recent Orders</h2><a href="{% url 'profile' %}?tab=orders">View All Orders →</a></header>
+                {% for order in recent_orders %}<article class="account-order-row"><div class="account-order-products">{% for item in order.orderitem_set.all|slice:':2' %}{% if item.product and item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}<span>◇</span>{% endif %}{% endfor %}</div><div class="account-order-name"><strong>Order #{{ order.id }}</strong><span>{{ order.date_ordered|date:'M j, Y' }} · {{ order.get_cart_items }} item{{ order.get_cart_items|pluralize }}</span>{% for item in order.orderitem_set.all|slice:':2' %}<span>{% if item.product_name %}{{ item.product_name }}{% elif item.product %}{{ item.product.name }}{% endif %}</span>{% endfor %}</div><strong>AFN {{ order.get_cart_total|floatformat:2 }}</strong><span class="account-status account-status--{{ order.status }}">{{ order.get_status_display }}</span><a class="account-outline-button" href="{% url 'track_order' order.id %}">Track Order</a><a class="account-teal-button" href="{% url 'track_order' order.id %}">View Details</a><span class="sr-only">{{ order.get_payment_method_display }}. Payment status: {{ order.get_payment_status_display }}</span></article>{% empty %}<div class="account-empty"><h3>No orders yet</h3><p>Your purchases will show here after checkout.</p><a href="{% url 'store' %}">Start shopping</a></div>{% endfor %}
             </section>
-
-            <section class="card profile-card profile-password-card mt-4" aria-labelledby="profile-password-heading">
-                <div class="card-header profile-card-header">
-                    <h2 class="profile-section-title" id="profile-password-heading">Change password</h2>
-                    <p class="profile-section-description">Choose a strong password you have not used before.</p>
-                </div>
-                <div class="card-body profile-card-body">
-                    <form method="POST" class="profile-form">
-                        {% csrf_token %}
-                        <input type="hidden" name="form_type" value="password">
-                        {% if password_form.non_field_errors %}
-                        <div class="profile-form-errors" role="alert">{{ password_form.non_field_errors }}</div>
-                        {% endif %}
-                        {% for field in password_form %}
-                        <div class="profile-form-group">
-                            <label class="profile-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {% if field.field.widget.input_type == "password" %}
-                            <div class="profile-password-control">
-                                {{ field }}
-                                <button type="button" class="profile-password-toggle" data-password-toggle data-target="{{ field.id_for_label }}" data-label="{{ field.label|lower }}" aria-controls="{{ field.id_for_label }}" aria-label="Show {{ field.label|lower }}" aria-pressed="false">Show</button>
-                            </div>
-                            {% else %}
-                            {{ field }}
-                            {% endif %}
-                            {% if field.help_text %}
-                            <div class="profile-field-help">{{ field.help_text }}</div>
-                            {% endif %}
-                            {% if field.errors %}
-                            <div class="profile-field-errors" role="alert">
-                                {% for error in field.errors %}<span>{{ error }}</span>{% endfor %}
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% endfor %}
-                        <button type="submit" class="btn btn-primary profile-submit">Update password</button>
-                    </form>
-                </div>
+            {% elif active_tab == 'orders' %}
+            <section class="account-panel"><header><div><h2>My Orders</h2><p>Search your orders, check their status, or follow delivery progress.</p></div></header><form class="account-filter" method="get"><input type="hidden" name="tab" value="orders"><input name="q" value="{{ search }}" placeholder="Search by order number or product"><select name="status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="account-teal-button">Filter</button></form>
+                {% for order in orders_page %}<article class="account-order-full"><div><h3>Order #{{ order.pk }}</h3><span>{{ order.date_ordered|date:'M j, Y · g:i A' }}</span></div><span class="account-status account-status--{{ order.status }}">{{ order.get_status_display }}</span><strong>AFN {{ order.get_cart_total|floatformat:2 }}</strong><span>{{ order.get_payment_method_display }} · {{ order.get_payment_status_display }}</span><a class="account-teal-button" href="{% url 'track_order' order.pk %}">Track / View details</a></article>{% empty %}<div class="account-empty"><h3>No matching orders</h3><p>Try another search or status.</p></div>{% endfor %}
+                <div class="account-pagination">{% if orders_page.has_previous %}<a href="?tab=orders&q={{ search|urlencode }}&status={{ status_filter }}&page={{ orders_page.previous_page_number }}">← Previous</a>{% endif %}<span>Page {{ orders_page.number }} of {{ orders_page.paginator.num_pages }}</span>{% if orders_page.has_next %}<a href="?tab=orders&q={{ search|urlencode }}&status={{ status_filter }}&page={{ orders_page.next_page_number }}">Next →</a>{% endif %}</div>
             </section>
-        </div>
-
-        <div class="col-lg-8 mb-4 profile-column">
-            <section class="card profile-card profile-orders-card" aria-labelledby="profile-orders-heading">
-                <div class="card-header profile-card-header">
-                    <h2 class="profile-section-title" id="profile-orders-heading">Order history</h2>
-                    <p class="profile-section-description">Review the items and payment details for your completed orders.</p>
-                </div>
-                <div class="card-body profile-card-body">
-                    {% for order in order_user %}
-                    <article class="profile-order-card" aria-labelledby="profile-order-{{ order.pk }}">
-                        <header class="profile-order-header">
-                            <div>
-                                <p class="profile-order-label">Order number</p>
-                                <h3 class="profile-order-number" id="profile-order-{{ order.pk }}">Order #{{ order.id }}</h3>
-                            </div>
-                            <div class="profile-order-date">
-                                <span class="profile-order-label">Placed on</span>
-                                <time datetime="{{ order.date_ordered|date:'c' }}">{{ order.date_ordered|date:"M j, Y" }}</time>
-                            </div>
-                        </header>
-
-                        <div class="profile-order-meta">
-                            <div class="profile-order-meta-item">
-                                <span class="profile-order-label">Order status:</span>
-                                <span class="profile-status
-                                    {% if order.status == 'delivered' %}profile-status--success
-                                    {% elif order.status == 'cancelled' %}profile-status--danger
-                                    {% elif order.status == 'pending' %}profile-status--warning
-                                    {% elif order.status == 'processing' or order.status == 'confirmed' or order.status == 'shipped' or order.status == 'out_for_delivery' %}profile-status--info
-                                    {% else %}profile-status--neutral{% endif %}">{{ order.get_status_display }}</span>
-                            </div>
-                            <div class="profile-order-meta-item">
-                                <span class="profile-order-label">Payment method</span>
-                                <strong>{{ order.get_payment_method_display }}</strong>
-                            </div>
-                            <div class="profile-order-meta-item">
-                                <span class="profile-order-label">Payment status:</span>
-                                <span class="profile-status
-                                    {% if order.payment_status == 'paid' %}profile-status--success
-                                    {% elif order.payment_status == 'failed' %}profile-status--danger
-                                    {% elif order.payment_status == 'pending' %}profile-status--warning
-                                    {% else %}profile-status--neutral{% endif %}">{{ order.get_payment_status_display }}</span>
-                            </div>
-                        </div>
-
-                        <div class="profile-order-track-link">
-                            <a href="{% url 'track_order' order.id %}">Track this order <span aria-hidden="true">&rarr;</span></a>
-                        </div>
-
-                        <div class="profile-order-items">
-                            {% for item in order.orderitem_set.all %}
-                            <div class="profile-order-item">
-                                <div class="profile-order-item-name">
-                                    <span>
-                                        {% if item.product_name %}
-                                            {{ item.product_name }}
-                                        {% elif item.product %}
-                                            {{ item.product.name }}
-                                        {% else %}
-                                            Product details unavailable
-                                        {% endif %}
-                                    </span>
-                                    <span class="profile-item-quantity">&times; {{ item.quantity }}</span>
-                                </div>
-                                {% if item.has_price %}
-                                <span class="currency-price">
-                                    <span class="currency-code">AFN</span>
-                                    <span>{{ item.get_total|floatformat:2 }}</span>
-                                </span>
-                                {% else %}
-                                <span class="profile-unavailable">Price not recorded</span>
-                                {% endif %}
-                            </div>
-                            {% empty %}
-                            <p class="profile-unavailable profile-order-empty">This order has no items.</p>
-                            {% endfor %}
-                        </div>
-
-                        <div class="profile-order-total">
-                            <span>Order total</span>
-                            {% if order.has_complete_price_history %}
-                            <span class="currency-price">
-                                <span class="currency-code">AFN</span>
-                                <span>{{ order.get_cart_total|floatformat:2 }}</span>
-                            </span>
-                            {% else %}
-                            <span class="profile-unavailable">Historical total unavailable</span>
-                            {% endif %}
-                        </div>
-                    </article>
-                    {% empty %}
-                    <div class="profile-empty-state">
-                        <h3>No completed orders yet</h3>
-                        <p>Your completed purchases will appear here.</p>
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
-        </div>
+            {% elif active_tab == 'details' %}
+            <section class="account-panel"><header><div><h2>Personal Details</h2><p>Update your name, login, contact information, and profile photo.</p></div></header><form method="post" enctype="multipart/form-data" class="account-form">{% csrf_token %}<input type="hidden" name="form_type" value="profile">{% for field in form %}<label>{{ field.label }}{{ field }}{% for error in field.errors %}<small class="account-error">{{ error }}</small>{% endfor %}</label>{% endfor %}<button class="account-gold-button">Save Changes</button></form></section>
+            {% elif active_tab == 'addresses' %}
+            <section class="account-panel"><header><div><h2>Saved Addresses</h2><p>Keep delivery details ready for your next order.</p></div></header><div class="account-address-grid">{% for address in addresses %}<article class="account-address-card"><div><h3>{{ address.recipient_name }} {% if address.is_default %}<span class="account-status account-status--delivered">Default</span>{% endif %}</h3><p>{{ address.phone }}<br>{{ address.street }}{% if address.district %}, {{ address.district }}{% endif %}{% if address.details %}<br>{{ address.details }}{% endif %}<br>{{ address.city }}, {{ address.province }}</p><a href="?tab=addresses&edit={{ address.pk }}">Edit address</a></div><form method="post" action="{% url 'profile_address_delete' address.pk %}">{% csrf_token %}<button class="account-outline-button account-danger-button">Remove</button></form></article>{% empty %}<div class="account-empty">No saved addresses yet.</div>{% endfor %}</div><form method="post" action="{% if edit_address %}{% url 'profile_address_edit' edit_address.pk %}{% else %}{% url 'profile_address_add' %}{% endif %}" class="account-form account-address-form">{% csrf_token %}<h3>{% if edit_address %}Edit delivery address{% else %}Add a delivery address{% endif %}</h3><div class="account-form-grid">{% for field in address_form %}<label>{{ field.label }}{{ field }}{% for error in field.errors %}<small class="account-error">{{ error }}</small>{% endfor %}</label>{% endfor %}</div><button class="account-gold-button">{% if edit_address %}Update Address{% else %}Save Address{% endif %}</button></form></section>
+            {% elif active_tab == 'wishlist' %}
+            <section class="account-panel"><header><div><h2>My Wishlist</h2><p>Products you saved for later.</p></div></header><div class="account-wishlist-grid">{% for item in wishlist %}<div class="account-wishlist-item">{% include 'store/product_card_partial.html' with product=item.product only %}<form method="post" action="{% url 'profile_wishlist_remove' item.pk %}">{% csrf_token %}<button class="account-outline-button account-danger-button">Remove from Wishlist</button></form></div>{% empty %}<div class="account-empty"><h3>Your wishlist is empty</h3><p>Save products you want to come back to.</p><a href="{% url 'store' %}">Browse products</a></div>{% endfor %}</div></section>
+            {% else %}
+            <section class="account-panel"><header><div><h2>Security</h2><p>Change your password. You’ll stay signed in after the update.</p></div></header><form method="post" class="account-form">{% csrf_token %}<input type="hidden" name="form_type" value="password">{% for field in password_form %}<label>{{ field.label }}{{ field }}{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="account-error">{{ error }}</small>{% endfor %}</label>{% endfor %}<button class="account-gold-button">Update Password</button></form></section>
+            {% endif %}
+        </section>
     </div>
 </main>
 {% endblock content %}
-
-{% block extra_scripts %}
-<script src="{% static 'js/profile.js' %}" defer></script>
-{% endblock extra_scripts %}
+{% block extra_scripts %}<script src="{% static 'js/profile.js' %}" defer></script>{% endblock extra_scripts %}

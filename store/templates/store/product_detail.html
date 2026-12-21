@@ -33,7 +33,14 @@
 			<p class="product-detail-category">{{ product.category.name }}</p>
 			{% endif %}
 			<h1>{{ product.name }}</h1>
-			<p class="product-detail-price"><span>AFN</span> {{ product.price|floatformat:2 }}</p>
+			{% if product.discount_is_active %}
+			<p class="product-detail-original-price">AFN {{ product.original_price|floatformat:2 }}</p>
+			<p class="product-detail-price"><span>AFN</span> {{ product.selling_price|floatformat:2 }} <span class="product-detail-discount">{{ product.active_discount_percentage }}% OFF</span></p>
+			<p class="product-detail-savings">You save AFN {{ product.discount_amount|floatformat:2 }}</p>
+			{% else %}
+			<p class="product-detail-price"><span>AFN</span> {{ product.selling_price|floatformat:2 }}</p>
+			{% endif %}
+			<p class="product-detail-stock product-detail-stock--{{ product.stock_status }}">{{ product.stock_label }}</p>
 
 			<div class="product-detail-description">
 				<h2>Product details</h2>
@@ -46,15 +53,26 @@
 
 			<div class="product-detail-actions">
 				{% if request.user.is_authenticated %}
-				<button type="button" data-product="{{ product.id }}" data-action="add" class="product-detail-add update-cart">
-					Add to cart
+				<button type="button" data-product="{{ product.id }}" data-action="add" class="product-detail-add update-cart"{% if not product.is_available %} disabled{% endif %}>
+					{% if product.is_available %}Add to cart{% else %}{{ product.stock_label }}{% endif %}
 				</button>
 				{% else %}
-				<a class="product-detail-add" href="{% url 'login' %}">Log in to add to cart</a>
+				{% if product.is_available %}<a class="product-detail-add" href="{% url 'login' %}">Log in to add to cart</a>{% else %}<button type="button" class="product-detail-add" disabled>{{ product.stock_label }}</button>{% endif %}
 				{% endif %}
 				<a class="product-detail-back" href="{% url 'store' %}{% if product.category %}?q={{ product.category.name|urlencode }}{% endif %}">Continue shopping</a>
+				{% if request.user.is_authenticated %}<form method="post" action="{% url 'profile_wishlist_add' product.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="product-detail-back">♡ Save to wishlist</button></form>{% endif %}
 			</div>
 		</div>
 	</article>
+	<section class="product-reviews" aria-labelledby="product-reviews-title">
+		<div class="product-reviews-heading">
+			<div><p class="product-detail-category">CUSTOMER FEEDBACK</p><h2 id="product-reviews-title">Product reviews</h2></div>
+			{% if average_rating %}<p class="product-review-average"><strong>{{ average_rating|floatformat:1 }}</strong> / 5 · {{ product_reviews|length }} approved review{{ product_reviews|length|pluralize }}</p>{% else %}<p class="product-review-average">No approved reviews yet.</p>{% endif %}
+		</div>
+		{% if can_review %}
+		<form class="product-review-form" method="post" action="{% url 'submit_product_review' product.pk %}">{% csrf_token %}<label for="review-rating">Rating</label><select id="review-rating" name="rating" required><option value="">Choose a rating</option><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Very poor</option></select><label for="review-content">Your review</label><textarea id="review-content" name="content" maxlength="2000" required></textarea><button type="submit">Submit review</button></form>
+		{% elif request.user.is_authenticated %}<p class="product-review-note">Reviews are available after a delivered order for this product.</p>{% else %}<p class="product-review-note"><a href="{% url 'login' %}">Log in</a> to review a product you have received.</p>{% endif %}
+		<div class="product-review-list">{% for review in product_reviews %}<article class="product-review"><div><strong>{{ review.customer.name|default:'Customer' }}</strong><span>{% for star in '12345' %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span><time>{{ review.created_at|date:'M j, Y' }}</time></div><p>{{ review.content|linebreaksbr }}</p></article>{% empty %}<p class="product-review-note">Reviews from verified customers will appear here after approval.</p>{% endfor %}</div>
+	</section>
 </main>
 {% endblock content %}

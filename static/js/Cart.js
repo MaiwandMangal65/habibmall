@@ -1,15 +1,12 @@
 
 var updateBtns = document.getElementsByClassName('update-cart')
 
-for (i = 0; i < updateBtns.length; i++) {
+for (var i = 0; i < updateBtns.length; i++) {
 	updateBtns[i].addEventListener('click', function(){
 		var productId = this.dataset.product
 		var action = this.dataset.action
-		console.log('productId:', productId, 'Action:', action)
-        console.log('USER:', user)
         if (user == 'AnonymousUser'){
-	        console.log('User is not authenticated')
-			
+	        window.location.assign('/login/')
         }else{
 	        updateUserOrder(productId,action)
 }
@@ -17,8 +14,6 @@ for (i = 0; i < updateBtns.length; i++) {
 	})
 }
 function updateUserOrder(productId, action){
-	console.log('User is authenticated, sending data...')
-
 		var url = '/update_item/'
 
 		fetch(url, {
@@ -29,10 +24,14 @@ function updateUserOrder(productId, action){
 			}, 
 			body:JSON.stringify({'productId':productId, 'action':action})
 		})
-		.then((response) => {
-		   return response.json();
+		.then(async (response) => {
+			var data = await response.json()
+			if (!response.ok) {
+				throw new Error(data.error || 'The cart could not be updated.')
+			}
+		    window.location.reload()
 		})
-		.then((data) => {
-		    location.reload()
+		.catch((error) => {
+			window.alert(error.message || 'The cart could not be updated. Please try again.')
 		});
 }

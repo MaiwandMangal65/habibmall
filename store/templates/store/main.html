@@ -5,16 +5,21 @@
 	<title>Ecom</title>
 
 	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap" rel="stylesheet">
 
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
 
-	<link rel="stylesheet" type="text/css" href="{% static 'css/main.css' %}?v=20">
+	<link rel="stylesheet" type="text/css" href="{% static 'css/main.css' %}?v=28">
 	<!-- fontawosome link -->
 <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'></head>
 <body>
 
 	<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-	  <a class="navbar-brand" href="{% url 'store' %}">Habib Mall</a>
+	  <a class="navbar-brand" href="{% url 'store' %}" aria-label="Habib Mall homepage">
+		<img class="navbar-brand-logo" src="{% if store_settings and store_settings.store_logo %}{{ store_settings.store_logo.url }}{% else %}{% static 'images/habibmall-cart-logo-clean.svg' %}{% endif %}" alt="{{ store_settings.store_name|default:'Habib Mall' }}">
+	  </a>
 	  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
 	    <span class="navbar-toggler-icon"></span>
 	  </button>
@@ -28,7 +33,7 @@
 		  <!-- dropdown -->
 		<li class="nav-item dropdown">
 			<a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-			  Category
+			  Category <i class="bx bx-chevron-down category-chevron" aria-hidden="true"></i>
 			</a>
 			<div class="dropdown-menu" aria-labelledby="navbarDropdown">
 				<a class="dropdown-item" href="{% url 'store' %}">All Product</a>
@@ -60,17 +65,20 @@
 			</button>
 		</form>
 	    <div class="form-inline my-2 my-lg-0">
-			<div class="form-inline my-2 my-lg-0">
+			<div class="navbar-account-actions form-inline my-2 my-lg-0">
 				<!-- profile -->
 				{% if request.user.is_authenticated%}
-				<a href="{% url 'profile' %}" class="btn btn-info" id="customer">Profile</a>
+				<a href="{% url 'profile' %}" class="btn btn-info" id="customer"><i class="bx bx-user" aria-hidden="true"></i><span>Profile</span></a>
 				{%endif%}
 				<!-- end profile -->
 				{% if request.user.is_authenticated%}
-				<a href="{% url 'logout'%}" class="btn btn-warning" id="logout">Logout</a>
+				<form method="post" action="{% url 'logout' %}">
+					{% csrf_token %}
+					<button type="submit" class="btn btn-warning" id="logout"><i class="bx bx-log-out" aria-hidden="true"></i><span>Logout</span></button>
+				</form>
 				{%else%}
-				 <a href="{% url 'login'%}"class="btn btn-warning">Login</a>
-				<a href="{%url 'customerregistration'%}" class="btn btn-info">sign Up</a>
+				 <a href="{% url 'login'%}" class="btn btn-warning"><i class="bx bx-log-in" aria-hidden="true"></i><span>Login</span></a>
+				<a href="{%url 'customerregistration'%}" class="btn btn-info"><i class="bx bx-user-plus" aria-hidden="true"></i><span>Sign up</span></a>
 				 
 				{%endif%}
 	     	
@@ -98,26 +106,31 @@
 			<div class="row">
 				<div class="col-md-5 mb-4 mb-md-0">
 					<div class="footer-brand-lockup">
-						<span class="footer-monogram" aria-hidden="true">HM</span>
+						<a class="footer-logo-link" href="{% url 'store' %}" aria-label="Habib Mall homepage">
+							<img class="footer-logo" src="{% if store_settings and store_settings.store_logo %}{{ store_settings.store_logo.url }}{% else %}{% static 'images/habibmall-cart-logo.png' %}{% endif %}" alt="">
+						</a>
 						<div>
-							<h2 class="footer-brand">Habib Mall</h2>
-							<p class="footer-tagline mb-0">Online shopping in Kabul, Afghanistan.</p>
+						<h2 class="footer-brand">{{ store_settings.store_name|default:'Habib Mall' }}</h2>
+						<p class="footer-tagline mb-0">{{ store_settings.store_description|default:'Online shopping in Kabul, Afghanistan.' }}</p>
 						</div>
 					</div>
 					<h3 class="footer-heading">Contact us</h3>
 					<ul class="footer-contact list-unstyled mb-0">
 						<li>
 							<i class="bx bx-phone" aria-hidden="true"></i>
-							<a href="tel:0764704035">0764704035</a>
+							<a href="tel:{{ store_settings.contact_phone|default:'0764704035' }}">{{ store_settings.contact_phone|default:'0764704035' }}</a>
 						</li>
 						<li>
 							<i class="bx bx-envelope" aria-hidden="true"></i>
-							<a href="mailto:habibmall@gmail.com">habibmall@gmail.com</a>
+							<a href="mailto:{{ store_settings.contact_email|default:'habibmall@gmail.com' }}">{{ store_settings.contact_email|default:'habibmall@gmail.com' }}</a>
 						</li>
 						<li>
 							<i class="bx bx-map" aria-hidden="true"></i>
-							<span>24 House, 2nd Square, Arzan Qemat, Kabul, Afghanistan</span>
+							<span>{{ store_settings.store_address|default:'24 House, 2nd Square, Arzan Qemat, Kabul, Afghanistan' }}</span>
 						</li>
+						{% if store_settings.facebook_url %}<li><a href="{{ store_settings.facebook_url }}" target="_blank" rel="noopener">Facebook</a></li>{% endif %}
+						{% if store_settings.instagram_url %}<li><a href="{{ store_settings.instagram_url }}" target="_blank" rel="noopener">Instagram</a></li>{% endif %}
+						{% if store_settings.whatsapp_url %}<li><a href="{{ store_settings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a></li>{% endif %}
 					</ul>
 				</div>
 				<div class="col-6 col-md-3 mb-4 mb-md-0">
@@ -133,7 +146,12 @@
 					<ul class="footer-links list-unstyled">
 						{% if request.user.is_authenticated %}
 						<li><a href="{% url 'profile' %}">Profile and orders</a></li>
-						<li><a href="{% url 'logout' %}">Log out</a></li>
+						<li>
+							<form method="post" action="{% url 'logout' %}">
+								{% csrf_token %}
+								<button type="submit" class="footer-logout">Log out</button>
+							</form>
+						</li>
 						{% else %}
 						<li><a href="{% url 'login' %}">Log in</a></li>
 						<li><a href="{% url 'customerregistration' %}">Create an account</a></li>

@@ -1,0 +1,24 @@
+{% extends 'store/admin/base.html' %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><h1>Orders Management</h1><p>Manage customer orders and follow fulfillment progress.</p></div>
+  <div class="heading-actions"><a class="btn btn-light" href="{% url 'admin_export_orders' %}">Export CSV</a>{% if perms.store.add_order %}<a class="btn btn-primary" href="{% url 'admin_manual_order' %}">Add Manual Order</a>{% endif %}</div>
+</header>
+<section class="stats-grid"><div class="stat-card"><span class="stat-icon">#</span><div><strong>{{ total_order_count }}</strong><span>Total Orders</span></div></div>{% for item in status_cards %}<div class="stat-card"><span class="stat-icon">◷</span><div><strong>{{ item.value }}</strong><span>{{ item.label }}</span></div></div>{% endfor %}</section>
+<section class="panel">
+  <div class="panel-heading"><h2>{% if archived_filter %}Archived Orders{% else %}All Orders{% endif %}</h2>{% if perms.store.delete_order %}{% if archived_filter %}<a class="btn btn-light" href="{% url 'admin_orders' %}">Active orders</a>{% else %}<a class="btn btn-light" href="{% url 'admin_orders' %}?archived=1">Archived orders ({{ archived_order_count }})</a>{% endif %}{% endif %}</div>
+  <form method="get" class="toolbar">
+    <input name="q" value="{{ search }}" placeholder="Search order, customer, or phone">
+    <select name="status"><option value="">All Statuses</option>{% for code,label in status_choices %}<option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="payment"><option value="">All Payment Statuses</option>{% for code,label in payment_choices %}<option value="{{ code }}" {% if payment_filter == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <input type="date" name="date_from" value="{{ date_from }}" aria-label="Orders from date">
+    <input type="date" name="date_to" value="{{ date_to }}" aria-label="Orders through date">
+    <button class="btn btn-teal">Filter</button>
+  </form>
+  <div class="table-scroll"><table class="admin-table"><thead><tr><th>Order #</th><th>Customer</th><th>Date</th><th>Items</th><th>Total (AFN)</th><th>Payment Status</th><th>Order Status</th><th>Actions</th></tr></thead><tbody>
+  {% for order in orders %}<tr><td><strong>#{{ order.pk }}</strong></td><td><strong>{{ order.customer.name|default:'Guest' }}</strong><small>{{ order.customer.phone|default:'' }}</small></td><td>{{ order.date_ordered|date:'M j, Y H:i' }}</td><td>{{ order.get_cart_items }}</td><td><strong>{{ order.get_cart_total|floatformat:2 }}</strong></td><td>{{ order.get_payment_status_display }}</td><td><span class="badge {% if order.status == 'delivered' %}badge-success{% elif order.status == 'cancelled' %}badge-danger{% elif order.status == 'pending' %}badge-warning{% elif order.status == 'out_for_delivery' %}badge-info{% else %}badge-neutral{% endif %}">{{ order.get_status_display }}</span></td><td><div class="order-action-buttons"><a class="btn btn-small btn-light" href="{% url 'admin_order_view' order.pk %}" title="View complete order information" aria-label="View order {{ order.pk }}"><i class="bx bx-show" aria-hidden="true"></i><span>View</span></a>{% if perms.store.change_order and not archived_filter %}<a class="btn btn-small btn-light" href="{% url 'admin_order_detail' order.pk %}" title="Update order status and delivery information" aria-label="Update order {{ order.pk }}"><i class="bx bx-edit" aria-hidden="true"></i><span>Update</span></a>{% endif %}{% if perms.store.delete_order %}{% if archived_filter %}<form method="post" action="{% url 'admin_order_restore' order.pk %}">{% csrf_token %}<button class="btn btn-small btn-light" type="submit" title="Restore archived order" aria-label="Restore order {{ order.pk }}"><i class="bx bx-undo" aria-hidden="true"></i><span>Restore</span></button></form>{% else %}<form method="post" action="{% url 'admin_order_archive' order.pk %}" data-confirm="Archive order #{{ order.pk }}? Its financial and tracking history will be kept.">{% csrf_token %}<button class="btn btn-small btn-danger" type="submit" title="Archive order" aria-label="Delete order {{ order.pk }} (archive)"><i class="bx bx-trash" aria-hidden="true"></i><span>Delete</span></button></form>{% endif %}{% endif %}</div></td></tr>{% empty %}<tr><td colspan="8" class="empty-state">No orders match these filters.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% include 'store/admin/pagination.html' with page_obj=orders %}
+</section>
+{% endblock %}

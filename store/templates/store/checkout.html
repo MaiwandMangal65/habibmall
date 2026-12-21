@@ -11,6 +11,7 @@
                 {% if order.shipping %}
                 <fieldset id="shipping-fields">
                     <legend class="h5">Delivery address</legend>
+                    {% if saved_addresses %}<div class="form-group"><label for="saved-address">Use a saved address</label><select id="saved-address" name="saved_address" class="form-control"><option value="">Enter a new address</option>{% for saved in saved_addresses %}<option value="{{ saved.pk }}" {% if saved.is_default %}selected{% endif %}>{{ saved.recipient_name }} — {{ saved.city }}, {{ saved.province }}{% if saved.is_default %} (Default){% endif %}</option>{% endfor %}</select></div>{% endif %}
                     <div class="form-group">
                         <label for="address">Street address</label>
                         <input id="address" class="form-control" type="text" name="address" maxlength="200" required>
@@ -34,9 +35,10 @@
                 {% endif %}
 
                 <div id="checkout-error" class="alert alert-danger" role="alert" hidden></div>
-                <button id="cash-order-button" class="btn btn-success btn-lg btn-block" type="button">
+                <button id="cash-order-button" class="btn btn-success btn-lg btn-block" type="button" {% if not cash_on_delivery_enabled %}disabled{% endif %}>
                     Place order — Cash on delivery
                 </button>
+                {% if not cash_on_delivery_enabled %}<small class="form-text text-muted">Cash on delivery is currently unavailable.</small>{% endif %}
                 {% if hesabpay_enabled %}
                 <button id="hesabpay-button" class="btn btn-outline-primary btn-lg btn-block mt-3" type="button">
                     Pay securely with HesabPay
@@ -79,9 +81,20 @@
             {% endfor %}
             <div class="d-flex justify-content-between align-items-center mt-3">
                 <span class="font-weight-bold">Items: {{ order.get_cart_items }}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <span>Subtotal</span>
+                <span class="currency-price"><span class="currency-code">AFN</span> <span>{{ checkout_subtotal|floatformat:2 }}</span></span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <span>Delivery</span>
+                <span class="currency-price"><span class="currency-code">AFN</span> <span>{{ delivery_charge|floatformat:2 }}</span></span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <strong>Total</strong>
                 <strong class="currency-price">
                     <span class="currency-code">AFN</span>
-                    <span>{{ order.get_cart_total|floatformat:2 }}</span>
+                    <span>{{ checkout_total|floatformat:2 }}</span>
                 </strong>
             </div>
         </section>
@@ -116,6 +129,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const closeButtons = document.querySelectorAll('[data-close-order-dialog]');
     const orderDialog = document.getElementById('cash-order-confirmation');
     const isHesabPayEnabled = {% if hesabpay_enabled %}true{% else %}false{% endif %};
+    const savedAddressSelect = form.elements.saved_address;
+    function syncAddressFields() {
+        const useSaved = savedAddressSelect && savedAddressSelect.value;
+        ['address', 'city', 'state', 'zipcode'].forEach(function (field) {
+            if (form.elements[field]) {
+                form.elements[field].required = !useSaved;
+                form.elements[field].disabled = Boolean(useSaved);
+            }
+        });
+    }
+    if (savedAddressSelect) {
+        savedAddressSelect.addEventListener('change', syncAddressFields);
+        syncAddressFields();
+    }
 
     function showOrderConfirmation(order) {
         const itemsContainer = document.getElementById('confirmation-order-items');
@@ -162,9 +189,14 @@ document.addEventListener('DOMContentLoaded', function () {
         const shippingFields = document.getElementById('shipping-fields');
         const shipping = {};
         if (shippingFields) {
-            ['address', 'city', 'state', 'zipcode'].forEach(function (field) {
-                shipping[field] = form.elements[field].value;
-            });
+            const savedAddress = form.elements.saved_address;
+            if (savedAddress && savedAddress.value) {
+                shipping.address_id = savedAddress.value;
+            } else {
+                ['address', 'city', 'state', 'zipcode'].forEach(function (field) {
+                    shipping[field] = form.elements[field].value;
+                });
+            }
         }
 
         try {

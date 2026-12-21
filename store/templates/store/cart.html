@@ -44,13 +44,14 @@
 					<div style="flex:1">
 						<p class="currency-price">
 							<span class="currency-code">AFN</span>
-							<span>{{ item.product.price|floatformat:2 }}</span>
+							<span>{{ item.product.selling_price|floatformat:2 }}</span>
 						</p>
+						{% if item.product %}<small class="text-muted">{{ item.product.stock_label }}</small>{% endif %}
 					</div>
 					<div style="flex:1">
 						<p class="quantity">{{item.quantity}}</p>
 						<div class="quantity">
-							<img data-product="{{item.product.id}}" data-action="add" class="chg-quantity update-cart" src="{% static  'images/arrow-up.png' %}">
+							{% if item.product and item.quantity < item.product.stock_quantity and item.product.is_active %}<img data-product="{{item.product.id}}" data-action="add" class="chg-quantity update-cart" src="{% static  'images/arrow-up.png' %}" alt="Increase quantity">{% endif %}
 					
 							<img data-product="{{item.product.id}}" data-action="remove" class="chg-quantity update-cart" src="{% static  'images/arrow-down.png' %}">
 						</div>

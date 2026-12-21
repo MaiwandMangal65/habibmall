@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>HabibMall administration</title>
+	<link rel="stylesheet" href="{% static 'css/main.css' %}">
+	<style>
+		.admin-dashboard { margin: 2rem auto; max-width: 1160px; padding: 0 1rem; }
+		.admin-dashboard-header { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; margin-bottom: 1.5rem; }
+		.admin-dashboard-header h1 { color: #0B4D5A; font-size: clamp(1.8rem, 4vw, 2.5rem); margin: 0; }
+		.admin-dashboard-header p { color: #718187; margin: .35rem 0 0; }
+		.admin-dashboard-link { background: #0B4D5A; border-radius: 8px; color: #fff; font-weight: 700; padding: .7rem 1rem; text-decoration: none; }
+		.admin-dashboard-link:hover { background: #008B95; color: #fff; text-decoration: none; }
+		.admin-dashboard-stats { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 1.5rem; }
+		.admin-dashboard-stat, .admin-dashboard-card { background: #fff; border: 1px solid #e7ecee; border-radius: 12px; box-shadow: 0 5px 16px rgba(18,57,64,.06); }
+		.admin-dashboard-stat { padding: 1rem; }
+		.admin-dashboard-stat strong { color: #0B4D5A; display: block; font-size: 1.65rem; }
+		.admin-dashboard-stat span { color: #718187; font-size: .85rem; }
+		.admin-dashboard-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+		.admin-dashboard-card { color: inherit; display: block; padding: 1.1rem; text-decoration: none; transition: box-shadow .16s ease, transform .16s ease; }
+		.admin-dashboard-card:hover { box-shadow: 0 10px 22px rgba(18,57,64,.12); color: inherit; text-decoration: none; transform: translateY(-2px); }
+		.admin-dashboard-card h2 { color: #0B4D5A; font-size: 1.1rem; margin: 0 0 .4rem; }
+		.admin-dashboard-card p { color: #718187; font-size: .9rem; margin: 0; }
+	</style>
+</head>
+<body>
+	<main class="admin-dashboard">
+		<header class="admin-dashboard-header">
+			<div>
+				<h1>HabibMall administration</h1>
+				<p>Manage your catalog, inventory, homepage merchandising, customers, and orders.</p>
+			</div>
+			<a class="admin-dashboard-link" href="{% url 'admin:index' %}">Open Django Admin</a>
+		</header>
+		<section class="admin-dashboard-stats" aria-label="Store overview">
+			<div class="admin-dashboard-stat"><strong>{{ total_products }}</strong><span>Products</span></div>
+			<div class="admin-dashboard-stat"><strong>{{ active_products }}</strong><span>Active products</span></div>
+			<div class="admin-dashboard-stat"><strong>{{ out_of_stock_products }}</strong><span>Active products out of stock</span></div>
+			<div class="admin-dashboard-stat"><strong>{{ total_categories }}</strong><span>Categories</span></div>
+			<div class="admin-dashboard-stat"><strong>{{ total_customers }}</strong><span>Customers</span></div>
+			<div class="admin-dashboard-stat"><strong>{{ total_orders }}</strong><span>Orders</span></div>
+		</section>
+		<nav class="admin-dashboard-grid" aria-label="Administration areas">
+			<a class="admin-dashboard-card" href="{% url 'admin:store_product_changelist' %}"><h2>Products and inventory</h2><p>Update prices, promotions, stock, and product visibility.</p></a>
+			<a class="admin-dashboard-card" href="{% url 'admin:store_category_changelist' %}"><h2>Categories</h2><p>Manage category order and homepage carousel visibility.</p></a>
+			<a class="admin-dashboard-card" href="{% url 'admin:store_homepagesection_changelist' %}"><h2>Homepage sections</h2><p>Choose which promotional collections appear and in what order.</p></a>
+			<a class="admin-dashboard-card" href="{% url 'admin:store_promotionslide_changelist' %}"><h2>Promotional slides</h2><p>Manage the homepage banner carousel.</p></a>
+			<a class="admin-dashboard-card" href="{% url 'admin:store_order_changelist' %}"><h2>Orders</h2><p>Review customer orders and update their status.</p></a>
+			<a class="admin-dashboard-card" href="{% url 'admin:store_customer_changelist' %}"><h2>Customers</h2><p>View customer accounts and contact information.</p></a>
+		</nav>
+	</main>
+</body>
+</html>

@@ -1,5 +1,5 @@
 from django import forms
-from .models import Order, Customer, Product
+from .models import CustomerAddress, Order, Customer, Product, ProductReview
 from django.contrib.auth.models import User
 
 
@@ -33,6 +33,8 @@ class ProfileForm(forms.Form):
     name = forms.CharField(max_length=200, required=False)
     email = forms.EmailField()
     phone = forms.CharField(max_length=10, required=False)
+    profile_image = forms.ImageField(required=False, label='Profile photo')
+    remove_profile_image = forms.BooleanField(required=False, label='Remove current photo')
 
     def __init__(self, *args, user, customer=None, **kwargs):
         self.user = user
@@ -42,6 +44,7 @@ class ProfileForm(forms.Form):
             'name': customer.name if customer else '',
             'email': customer.email if customer else user.email,
             'phone': customer.phone if customer else '',
+            'profile_image': customer.profile_image if customer and customer.profile_image else None,
         })
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
@@ -66,8 +69,29 @@ class ProfileForm(forms.Form):
                 'phone': self.cleaned_data['phone'],
             },
         )
+        uploaded_image = self.cleaned_data.get('profile_image')
+        remove_image = self.cleaned_data.get('remove_profile_image')
+        if uploaded_image:
+            customer.profile_image = uploaded_image
+            customer.save(update_fields=['profile_image'])
+        elif remove_image and customer.profile_image:
+            customer.profile_image.delete(save=False)
+            customer.profile_image = ''
+            customer.save(update_fields=['profile_image'])
         self.customer = customer
         return self.user
+
+
+class CustomerAddressForm(forms.ModelForm):
+    class Meta:
+        model = CustomerAddress
+        exclude = ('customer', 'created_at')
+        widgets = {'details': forms.Textarea(attrs={'rows': 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
 
 class CustomerForm(forms.ModelForm):
     class Meta:
@@ -78,3 +102,10 @@ class OrderForm(forms.ModelForm):
     class Meta:
         model = Order
         exclude = ['status']
+
+
+class ProductReviewForm(forms.ModelForm):
+    class Meta:
+        model = ProductReview
+        fields = ('rating', 'content')
+        widgets = {'content': forms.Textarea(attrs={'rows': 4, 'maxlength': 2000})}

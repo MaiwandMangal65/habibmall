@@ -1,0 +1,31 @@
+	<section class="product-section" aria-labelledby="{{ product_section_id }}-heading">
+	<header class="product-section-header">
+		<div class="product-section-heading">
+			<p class="product-section-label">{{ product_section_label }}</p>
+			<h2 id="{{ product_section_id }}-heading">{{ product_section_title }}</h2>
+			<p class="product-section-subtitle">{{ product_section_subtitle }}</p>
+		</div>
+		{% if show_view_all %}<a class="product-section-view-all" href="{{ view_all_url }}">View All <span aria-hidden="true">&rarr;</span></a>{% endif %}
+	</header>
+	<div class="row product-section-grid">
+		{% for product in products %}
+		<div class="col-6 col-md-6 col-lg-4 col-xl-3 product-section-column">
+			{% include 'store/product_card_partial.html' with product=product section_key=product_section_key only %}
+		</div>
+		{% empty %}
+		<div class="col-12">
+			<div class="product-section-empty" role="status">
+				<p>No products are available in this collection right now.</p>
+				<a class="product-section-empty-link" href="{% url 'store' %}?view=all">Browse All Products</a>
+			</div>
+		</div>
+		{% endfor %}
+	</div>
+	{% if page_obj and page_obj.paginator.num_pages > 1 %}
+	<nav class="product-pagination" aria-label="Product pages">
+		{% if page_obj.has_previous %}<a href="{{ page_url_prefix }}{{ page_obj.previous_page_number }}" aria-label="Previous page">&larr; Previous</a>{% endif %}
+		<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+		{% if page_obj.has_next %}<a href="{{ page_url_prefix }}{{ page_obj.next_page_number }}" aria-label="Next page">Next &rarr;</a>{% endif %}
+	</nav>
+	{% endif %}
+</section>

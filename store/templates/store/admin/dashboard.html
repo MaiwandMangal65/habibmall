@@ -1,0 +1,31 @@
+{% extends 'store/admin/base.html' %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-heading">
+	<div><h1>Dashboard</h1><p>Overview of your store, orders, inventory, and customers.</p></div>
+	<form method="get" class="heading-actions"><label class="sr-only" for="period">Date range</label><select class="field-control" name="period" id="period" onchange="this.form.submit()"><option value="today" {% if period == 'today' %}selected{% endif %}>Today</option><option value="7" {% if period == '7' %}selected{% endif %}>Last 7 Days</option><option value="30" {% if period == '30' %}selected{% endif %}>Last 30 Days</option><option value="month" {% if period == 'month' %}selected{% endif %}>This Month</option><option value="year" {% if period == 'year' %}selected{% endif %}>This Year</option></select></form>
+</header>
+<section class="stats-grid" aria-label="Store statistics">
+	<div class="stat-card"><span class="stat-icon">AF</span><div><strong>AFN {{ total_revenue|floatformat:2 }}</strong><span>Collected revenue</span></div></div>
+	<div class="stat-card"><span class="stat-icon">▣</span><div><strong>{{ total_orders }}</strong><span>Total orders</span></div></div>
+	<div class="stat-card"><span class="stat-icon">⬡</span><div><strong>{{ total_products }}</strong><span>Total products</span></div></div>
+	<div class="stat-card"><span class="stat-icon">♙</span><div><strong>{{ total_customers }}</strong><span>Total customers</span></div></div>
+	<div class="stat-card"><span class="stat-icon">♧</span><div><strong>{{ low_stock_count }}</strong><span>Low stock products</span></div></div>
+	<div class="stat-card"><span class="stat-icon">!</span><div><strong>{{ out_of_stock_count }}</strong><span>Out of stock</span></div></div>
+	<div class="stat-card"><span class="stat-icon">◷</span><div><strong>{{ pending_orders }}</strong><span>Pending orders</span></div></div>
+</section>
+<section class="dashboard-grid">
+	<div class="panel"><div class="panel-heading"><div><h2>Sales Overview</h2><p>Paid orders and delivered cash orders, AFN.</p></div></div><div class="chart-wrap"><canvas id="sales-chart" aria-label="Daily sales overview chart"></canvas></div></div>
+	<div class="panel"><div class="panel-heading"><div><h2>Orders by Status</h2><p>Current order count in each status.</p></div></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>Status</th><th>Orders</th></tr></thead><tbody>{% for item in status_counts %}<tr><td>{{ item.label }}</td><td>{{ item.value }}</td></tr>{% empty %}<tr><td colspan="2">No orders yet.</td></tr>{% endfor %}</tbody></table></div></div>
+</section>
+<section class="dashboard-grid" style="margin-top:16px">
+	<div class="panel table-panel"><div class="panel-heading"><h2>Recent Orders</h2><a href="{% url 'admin_orders' %}">View all →</a></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>Order #</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>{% for order in recent_orders %}<tr><td><strong>#{{ order.pk }}</strong></td><td>{{ order.customer.name|default:'Guest' }}</td><td>{{ order.date_ordered|date:'M j, Y' }}</td><td>AFN {{ order.get_cart_total|floatformat:2 }}</td><td><span class="badge {% if order.status == 'delivered' %}badge-success{% elif order.status == 'cancelled' %}badge-danger{% elif order.status == 'pending' %}badge-warning{% else %}badge-neutral{% endif %}">{{ order.get_status_display }}</span></td><td><a class="btn btn-small btn-light" href="{% url 'admin_order_detail' order.pk %}">View</a></td></tr>{% empty %}<tr><td colspan="6" class="empty-state">No completed orders yet.</td></tr>{% endfor %}</tbody></table></div></div>
+	<div class="panel table-panel"><div class="panel-heading"><h2>Low Stock Products</h2><a href="{% url 'admin_inventory' %}?stock=low">Manage →</a></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>Product</th><th>Stock</th></tr></thead><tbody>{% for product in low_stock_products %}<tr><td>{{ product.name }}</td><td><span class="badge badge-warning">{{ product.stock_quantity }} left</span></td></tr>{% empty %}<tr><td colspan="2" class="empty-state">All active products are above their stock threshold.</td></tr>{% endfor %}</tbody></table></div></div>
+</section>
+<section class="panel" style="margin-top:16px"><div class="panel-heading"><div><h2>Quick Actions</h2><p>Shortcuts to common store tasks.</p></div></div><div class="heading-actions"><a class="btn btn-primary" href="{% url 'admin_product_add' %}">＋ Add Product</a><a class="btn btn-light" href="{% url 'admin_inventory' %}">▱ Manage Stock</a><a class="btn btn-light" href="{% url 'admin_promotions' %}">⚑ Promotions</a><a class="btn btn-light" href="{% url 'admin_banner_add' %}">▧ Add Banner</a><a class="btn btn-light" href="{% url 'admin_homepage_sections' %}">▣ Homepage Sections</a><a class="btn btn-light" href="{% url 'admin_customer_add' %}">＋ Add Customer</a></div></section>
+{{ chart_labels|json_script:'sales-labels' }}{{ chart_revenue|json_script:'sales-values' }}
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script>
+const salesLabels=JSON.parse(document.getElementById('sales-labels').textContent),salesValues=JSON.parse(document.getElementById('sales-values').textContent);const salesCanvas=document.getElementById('sales-chart');if(window.Chart&&salesCanvas){new Chart(salesCanvas,{type:'line',data:{labels:salesLabels,datasets:[{label:'Sales (AFN)',data:salesValues,borderColor:'#008B95',backgroundColor:'rgba(0,139,149,.15)',fill:true,tension:.35,pointRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:function(v){return 'AFN '+Number(v).toLocaleString()}}}}}});}
+</script>{% endblock %}

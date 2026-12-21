@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>HabibMall control panel</title>
+	<link rel="stylesheet" href="{% static 'css/main.css' %}">
+	<style>
+		.control-panel { margin: 1.5rem auto 3rem; max-width: 1440px; padding: 0 1rem; }
+		.control-panel-header { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; margin-bottom: 1.25rem; }
+		.control-panel-header h1 { color: #0B4D5A; font-size: clamp(1.75rem, 3vw, 2.35rem); font-weight: 750; margin: 0; }
+		.control-panel-header p { color: #718187; margin: .35rem 0 0; }
+		.control-panel-action { background: #0B4D5A; border-radius: 8px; color: #fff; display: inline-flex; font-weight: 700; padding: .65rem .95rem; text-decoration: none; }
+		.control-panel-action:hover { background: #008B95; color: #fff; text-decoration: none; }
+		.control-panel-tabs { border-bottom: 1px solid #dce5e6; display: flex; gap: .35rem; margin-bottom: 1.2rem; overflow-x: auto; padding-bottom: .4rem; }
+		.control-panel-tab { background: #fff; border: 1px solid #dce5e6; border-radius: 8px; color: #42636a; cursor: pointer; flex: 0 0 auto; font: inherit; font-size: .9rem; font-weight: 650; padding: .58rem .85rem; }
+		.control-panel-tab[aria-selected="true"] { background: #0B4D5A; border-color: #0B4D5A; color: #fff; }
+		.control-panel-tab:focus-visible, .control-panel-table a:focus-visible { outline: 3px solid rgba(0,139,149,.35); outline-offset: 2px; }
+		.control-panel-panel[hidden] { display: none; }
+		.control-panel-stats { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 1.2rem; }
+		.control-panel-stat, .control-panel-box { background: #fff; border: 1px solid #e7ecee; border-radius: 12px; box-shadow: 0 5px 16px rgba(18,57,64,.06); }
+		.control-panel-stat { padding: 1rem; }
+		.control-panel-stat strong { color: #0B4D5A; display: block; font-size: 1.65rem; }
+		.control-panel-stat span { color: #718187; font-size: .83rem; }
+		.control-panel-box { margin-bottom: 1rem; overflow: hidden; }
+		.control-panel-box-header { align-items: center; display: flex; flex-wrap: wrap; gap: .7rem; justify-content: space-between; padding: 1rem 1rem .3rem; }
+		.control-panel-box-header h2 { color: #183e45; font-size: 1.1rem; font-weight: 700; margin: 0; }
+		.control-panel-box-header a, .control-panel-table a { color: #087780; font-weight: 650; text-decoration: none; }
+		.control-panel-box-header a:hover, .control-panel-table a:hover { text-decoration: underline; }
+		.control-panel-table-wrap { overflow-x: auto; padding: .55rem 1rem 1rem; }
+		.control-panel-table { border-collapse: collapse; min-width: 680px; width: 100%; }
+		.control-panel-table th { background: #f2f6f6; color: #31545b; font-size: .76rem; letter-spacing: .045em; padding: .7rem .65rem; text-align: left; text-transform: uppercase; }
+		.control-panel-table td { border-bottom: 1px solid #edf0f1; color: #3d5358; font-size: .88rem; padding: .68rem .65rem; vertical-align: middle; }
+		.control-panel-table tr:last-child td { border-bottom: 0; }
+		.control-panel-muted { color: #7b8b8f; font-size: .83rem; }
+		.control-panel-badge { background: #e8f1f2; border-radius: 999px; color: #0B4D5A; display: inline-block; font-size: .73rem; font-weight: 700; padding: .25rem .5rem; }
+		.control-panel-badge--danger { background: #fbe9eb; color: #a92d3b; }
+		.control-panel-badge--warning { background: #fff1dc; color: #965508; }
+		.control-panel-empty { color: #718187; padding: 1rem; }
+		.control-panel-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+		@media (max-width: 600px) { .control-panel { padding: 0 .65rem; } .control-panel-tabs { margin-left: -.65rem; margin-right: -.65rem; padding-left: .65rem; padding-right: .65rem; } }
+	</style>
+</head>
+<body>
+	<main class="control-panel">
+		<header class="control-panel-header">
+			<div>
+				<h1>HabibMall Admin Panel</h1>
+				<p>Track products, inventory, orders, customers, and homepage content.</p>
+			</div>
+			<div class="control-panel-actions">
+				<a class="control-panel-action" href="{% url 'store' %}">View storefront</a>
+				<a class="control-panel-action" href="{% url 'admin:index' %}">Open full Django Admin</a>
+			</div>
+		</header>
+
+		<nav class="control-panel-tabs" role="tablist" aria-label="Admin panel sections">
+			<button class="control-panel-tab" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" data-panel-tab="overview">Overview</button>
+			<button class="control-panel-tab" id="tab-products" type="button" role="tab" aria-selected="false" aria-controls="panel-products" data-panel-tab="products">Products & stock</button>
+			<button class="control-panel-tab" id="tab-orders" type="button" role="tab" aria-selected="false" aria-controls="panel-orders" data-panel-tab="orders">Orders</button>
+			<button class="control-panel-tab" id="tab-customers" type="button" role="tab" aria-selected="false" aria-controls="panel-customers" data-panel-tab="customers">Customers</button>
+			<button class="control-panel-tab" id="tab-catalog" type="button" role="tab" aria-selected="false" aria-controls="panel-catalog" data-panel-tab="catalog">Categories & sections</button>
+			<button class="control-panel-tab" id="tab-promotions" type="button" role="tab" aria-selected="false" aria-controls="panel-promotions" data-panel-tab="promotions">Promotions</button>
+			<button class="control-panel-tab" id="tab-staff" type="button" role="tab" aria-selected="false" aria-controls="panel-staff" data-panel-tab="staff">Staff</button>
+		</nav>
+
+		<section class="control-panel-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+			<div class="control-panel-stats">
+				<div class="control-panel-stat"><strong>{{ total_products }}</strong><span>Total products</span></div>
+				<div class="control-panel-stat"><strong>{{ active_products }}</strong><span>Active products</span></div>
+				<div class="control-panel-stat"><strong>{{ low_stock_products }}</strong><span>Low stock</span></div>
+				<div class="control-panel-stat"><strong>{{ out_of_stock_products }}</strong><span>Out of stock</span></div>
+				<div class="control-panel-stat"><strong>{{ total_orders }}</strong><span>Total orders</span></div>
+				<div class="control-panel-stat"><strong>{{ pending_orders }}</strong><span>Pending orders</span></div>
+				<div class="control-panel-stat"><strong>{{ total_customers }}</strong><span>Customers</span></div>
+				<div class="control-panel-stat"><strong>{{ total_categories }}</strong><span>Active categories</span></div>
+			</div>
+			<div class="control-panel-box">
+				<header class="control-panel-box-header"><h2>Recent orders</h2><a href="{% url 'admin:store_order_changelist' %}">Manage orders</a></header>
+				<div class="control-panel-table-wrap"><table class="control-panel-table"><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th>Total</th></tr></thead><tbody>
+				{% for order in recent_orders %}<tr><td><a href="{% url 'admin:store_order_change' order.pk %}">#{{ order.pk }}</a></td><td>{{ order.customer|default:'Customer unavailable' }}</td><td>{{ order.date_ordered|date:'M j, Y' }}</td><td>{{ order.get_status_display }}</td><td>AFN {{ order.get_cart_total|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="5" class="control-panel-empty">No orders yet.</td></tr>{% endfor %}
+				</tbody></table></div>
+			</div>
+		</section>
+
+		<section class="control-panel-panel" id="panel-products" role="tabpanel" aria-labelledby="tab-products" data-panel="products" hidden>
+			<div class="control-panel-box">
+				<header class="control-panel-box-header"><h2>Products and inventory</h2><a href="{% url 'admin:store_product_add' %}">Add product</a></header>
+				<div class="control-panel-table-wrap"><table class="control-panel-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Discount</th><th>Stock</th><th>Promotions</th><th></th></tr></thead><tbody>
+				{% for product in products %}<tr><td><a href="{% url 'admin:store_product_change' product.pk %}">{{ product.name }}</a></td><td>{{ product.category|default:'—' }}</td><td>AFN {{ product.selling_price|floatformat:2 }}</td><td>{% if product.discount_is_active %}{{ product.active_discount_percentage }}%{% else %}—{% endif %}</td><td>{% if not product.is_active %}Inactive{% elif product.stock_quantity == 0 %}<span class="control-panel-badge control-panel-badge--danger">Out of stock</span>{% elif product.stock_quantity <= product.low_stock_threshold %}<span class="control-panel-badge control-panel-badge--warning">Only {{ product.stock_quantity }} left</span>{% else %}{{ product.stock_quantity }}{% endif %}</td><td>{% if product.is_new_arrival %}New {% endif %}{% if product.is_best_seller %}Best seller {% endif %}{% if product.is_featured %}Featured {% endif %}{% if product.is_trending %}Trending{% endif %}</td><td><a href="{% url 'admin:store_product_change' product.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="7" class="control-panel-empty">No products found.</td></tr>{% endfor %}
+				</tbody></table></div>
+			</div>
+		</section>
+
+		<section class="control-panel-panel" id="panel-orders" role="tabpanel" aria-labelledby="tab-orders" data-panel="orders" hidden>
+			<div class="control-panel-box">
+				<header class="control-panel-box-header"><h2>Orders</h2><a href="{% url 'admin:store_order_changelist' %}">Open all orders</a></header>
+				<div class="control-panel-table-wrap"><table class="control-panel-table"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment</th><th>Order status</th><th>Total</th><th></th></tr></thead><tbody>
+				{% for order in recent_orders %}<tr><td>#{{ order.pk }}</td><td>{{ order.customer|default:'Customer unavailable' }}</td><td>{{ order.get_cart_items }}</td><td>{{ order.get_payment_status_display }}</td><td>{{ order.get_status_display }}</td><td>AFN {{ order.get_cart_total|floatformat:2 }}</td><td><a href="{% url 'admin:store_order_change' order.pk %}">Track / edit</a></td></tr>{% empty %}<tr><td colspan="7" class="control-panel-empty">No orders found.</td></tr>{% endfor %}
+				</tbody></table></div>
+			</div>
+		</section>
+
+		<section class="control-panel-panel" id="panel-customers" role="tabpanel" aria-labelledby="tab-customers" data-panel="customers" hidden>
+			<div class="control-panel-box">
+				<header class="control-panel-box-header"><h2>Customers</h2><a href="{% url 'admin:store_customer_changelist' %}">Open all customers</a></header>
+				<div class="control-panel-table-wrap"><table class="control-panel-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Account</th><th></th></tr></thead><tbody>
+				{% for customer in customers %}<tr><td>{{ customer.name|default:'—' }}</td><td>{{ customer.email }}</td><td>{{ customer.phone }}</td><td>{{ customer.user.username|default:'No login' }}</td><td><a href="{% url 'admin:store_customer_change' customer.pk %}">View</a></td></tr>{% empty %}<tr><td colspan="5" class="control-panel-empty">No customers found.</td></tr>{% endfor %}
+				</tbody></table></div>
+			</div>
+		</section>
+
+		<section class="control-panel-panel" id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog" data-panel="catalog" hidden>
+			<div class="control-panel-box">
+				<header class="control-panel-box-header"><h2>Categories</h2><a href="{% url 'admin:store_category_changelist' %}">Manage categories</a></header>
+				<div class="control-panel-table-wrap"><table class="control-panel-table"><thead><tr><th>Category</th><th>Active products</th><th>Carousel</th><th>Status</th><th></th></tr></thead><tbody>
+				{% for category in categories %}<tr><td>{{ category.name }}</td><td>{{ category.active_product_count }}</td><td>{% if category.hide_when_empty and category.active_product_count == 0 %}Hidden when empty{% else %}Visible{% endif %}</td><td>{% if category.is_active %}Active{% else %}Inactive{% endif %}</td><td><a href="{% url 'admin:store_category_change' category.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5" class="control-panel-empty">No categories found.</td></tr>{% endfor %}
+				</tbody></table></div>
+			</div>
+			<div class="control-panel-box">
+				<header class="control-panel-box-header"><h2>Homepage sections</h2><a href="{% url 'admin:store_homepagesection_changelist' %}">Configure sections</a></header>
+				<div class="control-panel-table-wrap"><table class="control-panel-table"><thead><tr><th>Section</th><th>Enabled</th><th>Display order</th><th>Product limit</th><th></th></tr></thead><tbody>
+				{% for section in homepage_sections %}<tr><td>{{ section.title }}</td><td>{{ section.is_enabled|yesno:'Yes,No' }}</td><td>{{ section.display_order }}</td><td>{{ section.max_products }}</td><td><a href="{% url 'admin:store_homepagesection_change' section.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5" class="control-panel-empty">No sections configured.</td></tr>{% endfor %}
+				</tbody></table></div>
+			</div>
+		</section>
+
+		<section class="control-panel-panel" id="panel-promotions" role="tabpanel" aria-labelledby="tab-promotions" data-panel="promotions" hidden>
+			<div class="control-panel-box">
+				<header class="control-panel-box-header"><h2>Promotional slides</h2><a href="{% url 'admin:store_promotionslide_changelist' %}">Manage slides</a></header>
+				<div class="control-panel-table-wrap"><table class="control-panel-table"><thead><tr><th>Slide</th><th>Heading</th><th>Display order</th><th>Status</th><th></th></tr></thead><tbody>
+				{% for slide in promotion_slides %}<tr><td>{{ slide.eyebrow }}</td><td>{{ slide.heading }}</td><td>{{ slide.display_order }}</td><td>{{ slide.is_active|yesno:'Active,Inactive' }}</td><td><a href="{% url 'admin:store_promotionslide_change' slide.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5" class="control-panel-empty">No promotional slides found.</td></tr>{% endfor %}
+				</tbody></table></div>
+			</div>
+		</section>
+
+		<section class="control-panel-panel" id="panel-staff" role="tabpanel" aria-labelledby="tab-staff" data-panel="staff" hidden>
+			<div class="control-panel-box">
+				<header class="control-panel-box-header"><h2>Staff directory</h2><a href="{% url 'admin:store_staffmember_changelist' %}">Manage staff profiles</a></header>
+				<div class="control-panel-table-wrap"><table class="control-panel-table"><thead><tr><th>Name</th><th>Position</th><th>Display order</th><th>Status</th><th></th></tr></thead><tbody>
+				{% for member in staff_members %}<tr><td>{{ member.full_name }}</td><td>{{ member.position }}</td><td>{{ member.display_order }}</td><td>{{ member.is_active|yesno:'Active,Inactive' }}</td><td><a href="{% url 'admin:store_staffmember_change' member.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5" class="control-panel-empty">No staff members found.</td></tr>{% endfor %}
+				</tbody></table></div>
+			</div>
+		</section>
+	</main>
+	<script>
+	document.querySelectorAll('[data-panel-tab]').forEach(function (tab) {
+		tab.addEventListener('click', function () {
+			var selected = this.dataset.panelTab;
+			document.querySelectorAll('[data-panel-tab]').forEach(function (button) {
+				button.setAttribute('aria-selected', button === tab ? 'true' : 'false');
+			});
+			document.querySelectorAll('[data-panel]').forEach(function (panel) {
+				panel.hidden = panel.dataset.panel !== selected;
+			});
+		});
+	});
+	</script>
+</body>
+</html>

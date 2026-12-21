@@ -1,0 +1,38 @@
+<article class="product-card">
+	<div class="product-card-media">
+		<a class="product-card-image-link" href="{% url 'product_detail' product.id %}" aria-label="View {{ product.name }} details">
+			{% if product.image %}
+			<img class="product-card-image" src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+			{% else %}
+			<span class="product-card-image-placeholder" aria-hidden="true"><i class="bx bx-package"></i></span>
+			{% endif %}
+		</a>
+		{% if product.promotion_badges %}
+		<div class="product-card-badges" aria-label="Product offers and availability">
+			{% for badge in product.promotion_badges %}<span class="product-badge product-badge--{{ badge.kind }}">{{ badge.label }}</span>{% endfor %}
+		</div>
+		{% endif %}
+		{% if request.user.is_authenticated %}<form class="product-wishlist-form" method="post" action="{% url 'profile_wishlist_add' product.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" aria-label="Save {{ product.name }} to wishlist">♡</button></form>{% endif %}
+	</div>
+	<div class="product-card-body">
+		{% if product.category %}
+		<a class="product-card-category" href="{% url 'store' %}?q={{ product.category.name|urlencode }}">{{ product.category.name }}</a>
+		{% else %}
+		<span class="product-card-category">HabibMall</span>
+		{% endif %}
+		<h3 class="product-card-name"><a href="{% url 'product_detail' product.id %}">{{ product.name }}</a></h3>
+		{% if product.discount_is_active %}
+		<div class="product-card-price-group">
+			<p class="product-card-original-price">AFN {{ product.original_price|floatformat:2 }}</p>
+			<p class="product-card-price"><span>AFN</span> {{ product.selling_price|floatformat:2 }}</p>
+			<p class="product-card-savings">Save AFN {{ product.discount_amount|floatformat:2 }}</p>
+		</div>
+		{% else %}
+		<p class="product-card-price"><span>AFN</span> {{ product.selling_price|floatformat:2 }}</p>
+		{% endif %}
+		{% if product.stock_status == 'in_stock' %}<p class="product-card-stock-note"><span aria-hidden="true"></span>In Stock</p>{% endif %}
+		<button type="button" data-product="{{ product.id }}" data-action="add" class="product-card-add update-cart"{% if not product.is_available %} disabled aria-disabled="true"{% endif %}>
+			{% if product.is_available %}<i class="bx bx-cart-add" aria-hidden="true"></i><span>Add to Cart</span>{% else %}<span>Out of Stock</span>{% endif %}
+		</button>
+	</div>
+</article>
