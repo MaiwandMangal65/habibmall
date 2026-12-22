@@ -223,25 +223,6 @@ def store(request):
 				'view_all_url': f"{reverse('store')}?section={section.key}&view=all",
 			})
 
-		all_products_page = Paginator(
-			Product.objects.filter(is_active=True)
-			.filter(Q(category__isnull=True) | Q(category__is_active=True))
-			.select_related('category')
-			.order_by(F('date_added').desc(nulls_last=True), '-pk'),
-			8,
-		).get_page(request.GET.get('page'))
-		for product in all_products_page:
-			_decorate_product(product, None, now)
-		homepage_sections.append({
-			'id': 'homepage-all-products',
-			'label': 'THE HABIBMALL COLLECTION',
-			'title': 'All Products',
-			'subtitle': 'Browse every active product in our store.',
-			'products': all_products_page,
-			'view_all_url': f"{reverse('store')}?view=all",
-			'page_obj': all_products_page,
-			'page_url_prefix': '?page=',
-		})
 	context = {
 		'collection_products': collection_products,
 		'is_collection_view': is_collection_view,

@@ -78,6 +78,13 @@
 	{% for section in homepage_sections %}
 	{% include 'store/product_section_partial.html' with product_section_id=section.id product_section_label=section.label product_section_title=section.title product_section_subtitle=section.subtitle view_all_url=section.view_all_url products=section.products product_section_key=section.key show_view_all=True page_obj=section.page_obj page_url_prefix=section.page_url_prefix %}
 	{% endfor %}
+	<div class="browse-all-products-wrap">
+		<a class="browse-all-products-button" href="{% url 'store' %}?view=all">
+			<svg class="browse-all-products-grid-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>
+			<span>Browse All Products</span>
+			<svg class="browse-all-products-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+		</a>
+	</div>
 	{% endif %}
 
 {% endblock content %}

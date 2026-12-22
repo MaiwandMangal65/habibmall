@@ -1,6 +1,8 @@
 from django import forms
 from .models import CustomerAddress, Order, Customer, Product, ProductReview
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+import re
 
 
 class CheckoutForm(forms.ModelForm):
@@ -11,10 +13,10 @@ class CheckoutForm(forms.ModelForm):
 
 
 class CustomerRegistrationForm(forms.ModelForm):
-    username = forms.CharField(widget=forms.TextInput())
-    password = forms.CharField(widget=forms.PasswordInput())
-    confirm_Password = forms.CharField(widget=forms.PasswordInput())
-    email = forms.CharField(widget=forms.EmailInput())
+    username = forms.CharField(widget=forms.TextInput(), label='Username')
+    password = forms.CharField(widget=forms.PasswordInput(), label='Password')
+    confirm_Password = forms.CharField(widget=forms.PasswordInput(), label='Confirm Password')
+    email = forms.EmailField(widget=forms.EmailInput(), label='Email Address')
 
     class Meta:
         model = Customer
@@ -27,6 +29,38 @@ class CustomerRegistrationForm(forms.ModelForm):
                 "Customer with this username already exists.")
 
         return uname
+
+    def clean_password(self):
+        password = self.cleaned_data.get('password', '')
+        requirements = (
+            (len(password) >= 8, 'Use at least 8 characters.'),
+            (bool(re.search(r'[A-Z]', password)), 'Add at least one uppercase letter (A–Z).'),
+            (bool(re.search(r'[a-z]', password)), 'Add at least one lowercase letter (a–z).'),
+            (bool(re.search(r'\d', password)), 'Add at least one number (0–9).'),
+            (bool(re.search(r'[^A-Za-z0-9]', password)), 'Add at least one special character.'),
+        )
+        for satisfied, message in requirements:
+            if not satisfied:
+                raise forms.ValidationError(message)
+
+        candidate = User(
+            username=self.data.get('username', ''),
+            email=self.data.get('email', ''),
+            first_name=self.data.get('name', ''),
+        )
+        try:
+            validate_password(password, candidate)
+        except forms.ValidationError:
+            raise
+        return password
+
+    def clean(self):
+        cleaned = super().clean()
+        password = cleaned.get('password')
+        confirmation = cleaned.get('confirm_Password')
+        if password and confirmation and password != confirmation:
+            self.add_error('confirm_Password', 'The passwords do not match. Please try again.')
+        return cleaned
     
 class ProfileForm(forms.Form):
     username = forms.CharField(max_length=150)

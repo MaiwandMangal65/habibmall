@@ -1289,9 +1289,18 @@ class ProductMerchandisingTests(TestCase):
         self.assertTrue(response.context['homepage_sections'], response.context['homepage_sections'])
         new_arrivals = next(section for section in response.context['homepage_sections'] if section['title'] == 'New Arrivals')
         self.assertEqual([product.name for product in new_arrivals['products']], [first.name])
-        all_products = next(section for section in response.context['homepage_sections'] if section['title'] == 'All Products')
-        self.assertEqual([product.name for product in all_products['products']], [first.name, hidden.name])
+        self.assertNotIn('All Products', [section['title'] for section in response.context['homepage_sections']])
+        self.assertContains(response, 'Browse All Products')
+        self.assertContains(response, '?view=all')
+        home_html = response.content.decode()
+        self.assertLess(home_html.index('Browse All Products'), home_html.index('<footer class="site-footer'))
+        self.assertLess(home_html.rindex('Browse All Products'), home_html.index('<footer class="site-footer'))
+        self.assertEqual(new_arrivals['view_all_url'], f"{reverse('store')}?section={HomepageSection.Key.NEW_ARRIVALS}&view=all")
         self.assertContains(response, first.name)
+        self.assertNotContains(response, hidden.name)
+        full_catalog = self.client.get(reverse('store'), {'view': 'all'})
+        self.assertContains(full_catalog, first.name)
+        self.assertContains(full_catalog, hidden.name)
         collection = self.client.get(reverse('store'), {'section': HomepageSection.Key.NEW_ARRIVALS, 'view': 'all'})
         self.assertContains(collection, first.name)
         self.assertNotContains(collection, 'Hidden item')
@@ -1305,28 +1314,27 @@ class ProductMerchandisingTests(TestCase):
         self.assertContains(response, 'discount_status')
         self.assertContains(response, 'Add product')
 
-    def test_homepage_all_products_shows_unpromoted_out_of_stock_products(self):
+    def test_all_products_catalogue_shows_unpromoted_out_of_stock_products(self):
         product = Product.objects.create(name='No promotion', price='10.00', category=self.category, stock_quantity=0)
         available = Product.objects.create(name='Available item', price='12.00', category=self.category, stock_quantity=4)
-        response = self.client.get(reverse('store'))
-        all_products = next(section for section in response.context['homepage_sections'] if section['title'] == 'All Products')
-        self.assertEqual({item.pk for item in all_products['products']}, {product.pk, available.pk})
+        promoted = Product.objects.create(name='Featured catalog item', price='15.00', category=self.category, stock_quantity=2, is_featured=True)
+        response = self.client.get(reverse('store'), {'view': 'all'})
+        self.assertEqual({item.pk for item in response.context['collection_products']}, {product.pk, available.pk, promoted.pk})
         self.assertContains(response, 'Out of Stock')
         self.assertContains(response, 'disabled aria-disabled="true"')
         self.assertContains(response, 'Add to Cart')
 
-    def test_homepage_all_products_pagination_keeps_the_full_catalog_accessible(self):
+    def test_all_products_catalogue_pagination_keeps_the_full_catalog_accessible(self):
         products = [
             Product.objects.create(name=f'Catalog item {index}', price='10.00', category=self.category, stock_quantity=1)
-            for index in range(9)
+            for index in range(13)
         ]
-        first_page = self.client.get(reverse('store'))
-        first_section = next(section for section in first_page.context['homepage_sections'] if section['title'] == 'All Products')
-        self.assertEqual(first_section['page_obj'].paginator.count, 9)
-        self.assertEqual(len(first_section['products']), 8)
-        second_page = self.client.get(reverse('store'), {'page': 2})
-        second_section = next(section for section in second_page.context['homepage_sections'] if section['title'] == 'All Products')
-        self.assertEqual([item.pk for item in second_section['products']], [products[0].pk])
+        first_page = self.client.get(reverse('store'), {'view': 'all'})
+        self.assertEqual(first_page.context['collection_page'].paginator.count, 13)
+        self.assertEqual(len(first_page.context['collection_products']), 12)
+        self.assertNotContains(first_page, 'Browse All Products')
+        second_page = self.client.get(reverse('store'), {'view': 'all', 'page': 2})
+        self.assertEqual([item.pk for item in second_page.context['collection_products']], [products[0].pk])
 
     def test_category_carousel_can_hide_empty_categories_and_admin_shows_product_count(self):
         empty = Category.objects.create(name='Empty merch', hide_when_empty=True)
@@ -1366,4 +1374,4 @@ class ProductMerchandisingTests(TestCase):
         Product.objects.create(name='Best one', price='11.00', category=self.category, is_best_seller=True, stock_quantity=2)
         response = self.client.get(reverse('store'))
         titles = [section['title'] for section in response.context['homepage_sections']]
-        self.assertEqual(titles[:3], ['Featured Products', 'Best Sellers', 'All Products'])
+        self.assertEqual(titles, ['Featured Products', 'Best Sellers'])

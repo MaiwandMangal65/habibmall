@@ -1,24 +1,63 @@
 {% extends 'store/main.html' %}
 
 {% block content %}
-
 <style>
-    .errorlist{
-        color: red;
-    }
+    .register-page{max-width:760px;margin:34px auto 54px;padding:30px 34px 28px;background:rgba(255,255,255,.94);border:1px solid #e1eaf0;border-radius:24px;box-shadow:0 16px 42px rgba(15,57,77,.14)}
+    .register-head{text-align:center;margin-bottom:24px}.register-icon{width:72px;height:72px;margin:auto auto 8px;display:grid;place-items:center;border-radius:50%;background:#dceff3;color:#075663;font-size:38px}
+    .register-head h1{font-size:36px;font-weight:750;color:#093747;margin:0}.register-head p{color:#4d5a68;margin:4px 0 0}
+    .register-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}.register-field{min-width:0}.register-field.wide{grid-column:1/-1}.register-field label{display:block;font-weight:650;margin-bottom:6px}.register-field input{width:100%;height:46px;padding:9px 13px;border:1px solid #b8c3cf;border-radius:9px;font-size:16px}.register-field input:focus{outline:0;border-color:#087984;box-shadow:0 0 0 3px rgba(8,121,132,.13)}
+    .register-password-wrap{position:relative}.register-password-wrap input{padding-right:54px}.register-password-toggle{position:absolute;right:8px;top:5px;height:36px;min-width:38px;border:0;background:transparent;color:#314653;font-size:13px;font-weight:650;cursor:pointer}
+    .register-errors,.register-errors ul{padding:0;margin:5px 0 0;list-style:none;color:#b4232d;font-size:13px}.register-meter-label{margin:8px 4px 5px;color:#2d3947}.register-meter-label strong{color:#bf2631}.register-meter{display:flex;gap:4px}.register-meter span{height:8px;flex:1;border-radius:6px;background:#d8e0e7}.register-meter[data-level="1"] span:nth-child(-n+1){background:#ce2732}.register-meter[data-level="2"] span:nth-child(-n+2){background:#e88b26}.register-meter[data-level="3"] span:nth-child(-n+3){background:#55a45d}.register-meter[data-level="4"] span{background:#087984}
+    .register-checklist{margin-top:14px;padding:12px 16px;background:#edf5f8;border-radius:13px}.register-checklist h2{font-size:17px;margin:0 0 8px;color:#123b4a}.register-checklist ul{list-style:none;padding:0;margin:0}.register-checklist li{margin:4px 0;color:#273746}.register-checklist li::before{content:'○';display:inline-block;width:24px;color:#7c8c9d;font-weight:700}.register-checklist li.valid{color:#248044}.register-checklist li.valid::before{content:'✓';color:#248044}
+    .register-submit{width:100%;margin-top:22px;padding:12px;border:0;border-radius:10px;background:#05616a;color:white;font-size:18px;font-weight:700}.register-submit:hover{background:#034d56}.register-login{text-align:center;margin:16px 0 0;font-size:17px}.register-login a{color:#087984;font-weight:700}
+    @media(max-width:600px){.register-page{margin:18px 12px 32px;padding:23px 18px}.register-grid{grid-template-columns:1fr;gap:13px}.register-field.wide{grid-column:auto}.register-head h1{font-size:29px}}
 </style>
-<div class="container">
-    <div class="row">
-        <div class="col-md-6 mx-auto">
-            <h3>Customer Registration Form</h3><hr>
-            <form action="" method="POST">
-                {% csrf_token %}
-                {{form.as_p}}
-                <button class="btn btn-primary">Register as a Customer</button>
-            </form>
-            <p> Already have an account? <a href="#">Login here</a></p>
+<section class="register-page">
+    <header class="register-head"><div class="register-icon" aria-hidden="true"><i class="bx bx-user-plus"></i></div><h1>Create Your Account</h1><p>Join HabibMall and enjoy a better shopping experience.</p></header>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="register-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="register-grid">
+            {% for field in form %}
+                {% if field.name == 'password' or field.name == 'confirm_Password' %}{# rendered below #}{% else %}
+                <div class="register-field {% if field.name == 'email' or field.name == 'phone' %}wide{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }} <span style="color:#d21f2b">*</span></label>{{ field }}
+                    {% if field.errors %}<div class="register-errors">{{ field.errors }}</div>{% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+            <div class="register-field wide">
+                <label for="{{ form.password.id_for_label }}">Password <span style="color:#d21f2b">*</span></label>
+                <div class="register-password-wrap">{{ form.password }}<button class="register-password-toggle" type="button" data-password-target="{{ form.password.id_for_label }}" aria-label="Show password">Show</button></div>
+                {% if form.password.errors %}<div class="register-errors">{{ form.password.errors }}</div>{% endif %}
+                <div class="register-meter-label">Password strength: <strong id="password-strength-text">Weak</strong></div>
+                <div class="register-meter" id="password-meter" data-level="0" aria-label="Password strength"><span></span><span></span><span></span><span></span></div>
+                <div class="register-checklist"><h2>Password must contain:</h2><ul>
+                    <li data-rule="length">At least 8 characters</li><li data-rule="upper">At least one uppercase letter (A–Z)</li><li data-rule="lower">At least one lowercase letter (a–z)</li><li data-rule="number">At least one number (0–9)</li><li data-rule="special">At least one special character (e.g., @, #, $, !, %)</li>
+                </ul></div>
+                <div class="register-errors" id="password-quality-message" aria-live="polite"></div>
+            </div>
+            <div class="register-field wide">
+                <label for="{{ form.confirm_Password.id_for_label }}">Confirm Password <span style="color:#d21f2b">*</span></label>
+                <div class="register-password-wrap">{{ form.confirm_Password }}<button class="register-password-toggle" type="button" data-password-target="{{ form.confirm_Password.id_for_label }}" aria-label="Show confirm password">Show</button></div>
+                {% if form.confirm_Password.errors %}<div class="register-errors">{{ form.confirm_Password.errors }}</div>{% endif %}
+                <div class="register-errors" id="password-match-message" aria-live="polite"></div>
+            </div>
         </div>
-    </div>
-</div>
-
+        <button class="register-submit" type="submit"><i class="bx bx-user-plus" aria-hidden="true"></i> Create Account</button>
+    </form>
+    <p class="register-login">Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+</section>
+<script>
+(()=>{
+ const password=document.getElementById('{{ form.password.id_for_label }}');
+ const confirm=document.getElementById('{{ form.confirm_Password.id_for_label }}');
+ const rules={length:v=>v.length>=8,upper:v=>/[A-Z]/.test(v),lower:v=>/[a-z]/.test(v),number:v=>/[0-9]/.test(v),special:v=>/[^A-Za-z0-9]/.test(v)};
+ const meter=document.getElementById('password-meter'),label=document.getElementById('password-strength-text');
+ function update(){const value=password.value;let score=0;Object.entries(rules).forEach(([name,test])=>{const ok=test(value);document.querySelector(`[data-rule="${name}"]`).classList.toggle('valid',ok);if(ok)score++});const qualities=document.getElementById('password-quality-message');const common=['password','password123','12345678','qwerty123','habibmall'];const userInfo=['id_name','id_username','id_email'].map(id=>document.getElementById(id)?.value.toLowerCase().trim()).filter(v=>v&&v.length>=4);const similar=userInfo.some(info=>value.toLowerCase().includes(info)||info.includes(value.toLowerCase()));const weak=value&&(common.includes(value.toLowerCase())||similar);qualities.textContent=weak?(common.includes(value.toLowerCase())?'Choose a less common password.':'Avoid using your name, username, or email in your password.'):'';const level=value?Math.max(1,Math.min(4,score-1)):0;meter.dataset.level=weak?1:level;label.textContent=value?(weak?'Weak':score<3?'Weak':score<5?'Medium':'Strong'):'Weak';label.style.color=weak||level<2?'#bf2631':level<4?'#bd7416':'#087344';const msg=document.getElementById('password-match-message');msg.textContent=confirm.value&&confirm.value!==value?'The passwords do not match.':'';msg.style.color='#b4232d'}
+ password.addEventListener('input',update);confirm.addEventListener('input',update);['id_name','id_username','id_email'].forEach(id=>document.getElementById(id)?.addEventListener('input',update));
+ password.form.addEventListener('submit',event=>{const valid=Object.values(rules).every(test=>test(password.value));const quality=document.getElementById('password-quality-message').textContent;const matches=password.value===confirm.value;if(!valid||quality||!matches){event.preventDefault();if(!valid||quality)password.focus();else confirm.focus();update()}});
+ document.querySelectorAll('[data-password-target]').forEach(button=>button.addEventListener('click',()=>{const input=document.getElementById(button.dataset.passwordTarget);const show=input.type==='password';input.type=show?'text':'password';button.textContent=show?'Hide':'Show';button.setAttribute('aria-label',(show?'Hide ':'Show ')+input.name.replaceAll('_',' '));}));update();
+})();
+</script>
 {% endblock %}
