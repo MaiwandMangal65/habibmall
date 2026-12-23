@@ -2,6 +2,10 @@
 
 Habib Mall is a Django e-commerce website. Customers can browse and search products, manage a cart, check out, and track orders. Staff can manage store data through Django Admin.
 
+## Live site
+
+Visit the published website at [habibmall.pythonanywhere.com](https://habibmall.pythonanywhere.com/).
+
 ## Features
 
 - Product catalog with database-backed categories and category image carousel
